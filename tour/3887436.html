@@ -272,6 +272,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(92vw,520px);background:va
   <p class="sub" style="margin:14px 0 8px;font-weight:700;color:var(--ink)" id="l_send"></p>
   <div class="msgs"><button type="button" class="mb wa" data-m="wa"></button><button type="button" class="mb ln" data-m="line"></button><button type="button" class="mb kk" data-m="kakao"></button><button type="button" class="mb cp" data-m="copy"></button></div>
   <p class="sub" id="bmsg" style="margin-top:10px"></p>
+  <div id="bpay"></div>
   <div class="acts"><button class="btn b4" type="button" id="dclose" data-i="dclose">닫기</button></div>
   <textarea id="dt" hidden aria-hidden="true"></textarea>
  </div></dialog>
@@ -481,7 +482,7 @@ function openP(id){const x=P.find(p=>p.id==id);if(!x)return;$("#dh").textContent
  $("#bopt").innerHTML=BO.o.map((o,i)=>`<option value="${i}">${esc(o.n)}${o.a!=null?" · "+bth(o.a):""}</option>`).join("");
  bkPax();
  document.querySelectorAll(".msgs .mb").forEach(b=>b.textContent=T({wa:"bk_wa",line:"bk_line",kakao:"bk_kakao",copy:"bk_copy"}[b.dataset.m]));
- bkCalc();const d=$("#dlg");try{d.showModal()}catch(e){d.setAttribute("open","")}}
+ bkCalc();setTimeout(payRender,0);const d=$("#dlg");try{d.showModal()}catch(e){d.setAttribute("open","")}}
 $("#bpax").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b||!BO)return;const k=b.dataset.p;BO.n[k]=Math.max(0,Math.min(60,BO.n[k]+ +b.dataset.d));if(k==="a"&&BO.n.a<1&&(BO.u||BO.n.c<1))BO.n.a=1;$("#bn_"+k).textContent=BO.n[k];bkCalc()});
 $("#bopt").addEventListener("change",()=>{if(!BO)return;bkPax();bkCalc()});$("#bdate").addEventListener("change",e=>e.target.classList.remove("bad"));
 async function bkCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=$("#dt");a.hidden=false;a.value=t;a.select();try{document.execCommand("copy")}catch(_){}a.hidden=true;return false}}
@@ -509,6 +510,16 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cat]");if(
  const a=e.target.closest("[data-sc]");if(a){const r=a.parentElement.querySelector(".rl");r.scrollBy({left:+a.dataset.sc*r.clientWidth*.9,behavior:"smooth"})}});
 $("#hsf").addEventListener("submit",e=>{e.preventDefault();st.q=$("#hq").value;st.th="all";st.city="all";st.show=24;if(document.body.classList.contains("dv"))location.hash="";render();setTimeout(()=>document.getElementById("tours").scrollIntoView({behavior:"smooth"}),50)});
 const _render=render;render=function(){_render();cats();rails();$("#hq").value=st.q};
+
+function payHTML(){const P=window.PAY||{},B=P.bank||{};if(!P.card&&!P.qr&&!B.no)return"";let tot="";try{tot=$("#btot").textContent||""}catch(e){}
+ const n=tot&&/\d/.test(tot)?tot:"฿";let h=`<p class="pt">${esc(T("pay_t"))}</p><p class="pn">${esc(T("pay_note"))}</p>`;
+ if(P.card)h+=`<div class="po"><b>${esc(T("pay_card"))}</b><small>${esc(T("pay_card_d",{n}))}</small><a class="pc" href="${esc(P.card)}" target="_blank" rel="noopener">${esc(T("pay_card"))} →</a></div>`;
+ if(P.qr)h+=`<div class="po"><b>${esc(T("pay_qr"))}</b><small>${esc(T("pay_qr_d"))}</small><img src="${esc(P.qr)}" alt="Thai QR" loading="lazy"></div>`;
+ if(B.no)h+=`<div class="po"><b>${esc(T("pay_bank"))}</b><div class="bk2">${esc(B.bank)}<br>${esc(B.name)}<br><b style="display:inline">${esc(B.no)}</b><br><button type="button" id="bcopy" data-no="${esc(B.no)}">${esc(T("pay_copy"))}</button></div></div>`;
+ return h+`<p class="pd">${esc(T("pay_done"))}</p>`}
+function payRender(){const e=document.getElementById("bpay");if(e)e.innerHTML=payHTML()}
+document.addEventListener("click",e=>{const b=e.target.closest("#bcopy");if(!b)return;try{navigator.clipboard.writeText(b.dataset.no);b.textContent=T("pay_copied")}catch(_){}});
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#dlg"))setTimeout(payRender,0)});document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#dlg"))setTimeout(payRender,0)});
 function setLang(l){LANG=LG[l]?l:"ko";try{localStorage.setItem("shanti-lang",LANG)}catch(e){}applyStatic();$("#chs").innerHTML=chHTML();render();if(cur)showDetail(cur.id)}
 LS.addEventListener("change",e=>setLang(e.target.value));
 applyStatic();$("#chs").innerHTML=chHTML();
@@ -646,6 +657,15 @@ html{scroll-padding-top:120px}
 .benefit .tk{display:none}.benefit .wrap{padding:18px}
 .nav .wrap{gap:8px}.hs{height:40px}.hs input{padding:0 12px;font-size:14px}#lang{min-height:36px;padding:0 6px;font-size:13px}
 }
+</style>
+<style>
+#bpay .pt{font-weight:800;margin:18px 0 4px}#bpay .pn{font-size:13.5px;color:var(--coral);margin:0 0 10px;font-weight:600}
+#bpay .po{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
+#bpay .po b{display:block;font-size:15px}#bpay .po small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+#bpay .pc{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;background:#635bff;color:#fff;font-weight:800;text-decoration:none;margin-top:8px}
+#bpay img{display:block;width:100%;max-width:240px;margin:10px auto 0;border-radius:10px}
+#bpay .bk2{font-size:14.5px;margin-top:6px;line-height:1.6}#bpay .bk2 button{margin-top:6px;min-height:36px;border:1px solid var(--line);background:var(--soft,#f4f6f9);border-radius:10px;padding:0 12px;font:600 13px Pretendard,sans-serif;cursor:pointer;color:var(--ink)}
+#bpay .pd{font-size:13px;color:var(--mute);margin:6px 0 0}
 </style>
 </body>
 </html>
