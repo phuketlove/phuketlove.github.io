@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://phuketshanti.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<url><loc>https://phuketshanti.com/terms.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+<url><loc>https://phuketshanti.com/refund.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+<url><loc>https://phuketshanti.com/privacy.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://phuketshanti.com/tour/3887414.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://phuketshanti.com/tour/3887463.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://phuketshanti.com/tour/3887408.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
