@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Payment received | Shanti Travel Phuket</title>
+<link rel="icon" href="logo.webp" type="image/webp">
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:#f6f3ee;color:#1d2433}
+.w{max-width:520px;margin:0 auto;padding:40px 20px}
+.c{background:#fff;border-radius:16px;padding:28px 22px;box-shadow:0 6px 24px rgba(0,0,0,.06);text-align:center}
+.ok{width:64px;height:64px;border-radius:50%;background:#0a7a4a;color:#fff;font-size:36px;line-height:64px;margin:0 auto 14px}
+h1{font-size:22px;margin:0 0 10px}
+p{line-height:1.6;color:#444;margin:8px 0}
+.ref{font-size:12px;color:#888;word-break:break-all;margin-top:14px}
+.b{display:block;margin:10px 0 0;padding:13px;border-radius:10px;text-decoration:none;font-weight:700}
+.wa{background:#25d366;color:#fff}.hm{background:#eef2f7;color:#0163ab}
+.lg{text-align:center;margin-top:16px;font-size:13px}.lg button{border:0;background:none;color:#0163ab;cursor:pointer;padding:4px 6px}
+</style>
+</head>
+<body>
+<div class="w"><div class="c">
+<div class="ok">✓</div>
+<h1 id="t"></h1>
+<p id="p1"></p>
+<p id="p2"></p>
+<a class="b wa" id="wa" href="https://wa.me/66947278644"></a>
+<a class="b hm" id="hm" href="./"></a>
+<p class="ref" id="ref"></p>
+</div>
+<div class="lg"><button data-l="en">English</button><button data-l="ko">한국어</button><button data-l="th">ไทย</button><button data-l="zh">中文</button><button data-l="ja">日本語</button><button data-l="ru">Русский</button></div>
+</div>
+<script>
+var S={
+en:["Payment received – thank you!","We have received your payment and booking details. We will check availability with the operator and send your confirmation and pickup time by message or email within a few hours.","If we cannot confirm your booking, we will refund the full amount. You can also message us any time.","Message us on WhatsApp","Back to tours","Payment reference: "],
+ko:["결제가 완료됐어요. 감사합니다!","결제와 예약 정보를 받았어요. 현지 운영사와 자리를 확인한 뒤, 몇 시간 안에 메시지나 이메일로 예약 확정과 픽업 시간을 보내드릴게요.","확정이 어려우면 전액 환불해 드려요. 궁금한 점은 언제든 메신저로 남겨 주세요.","왓츠앱으로 문의하기","투어 목록으로","결제 참조번호: "],
+th:["ชำระเงินเรียบร้อย ขอบคุณค่ะ!","เราได้รับการชำระเงินและรายละเอียดการจองแล้ว จะตรวจสอบที่ว่างกับผู้ให้บริการ และส่งการยืนยันพร้อมเวลารับทางข้อความหรืออีเมลภายในไม่กี่ชั่วโมง","หากยืนยันการจองไม่ได้ เราจะคืนเงินเต็มจำนวน สอบถามเพิ่มเติมได้ตลอดเวลา","ทักเราทาง WhatsApp","กลับไปหน้าทัวร์","เลขอ้างอิงการชำระเงิน: "],
+zh:["付款成功，谢谢！","我们已收到您的付款和预订信息。我们会与当地运营方确认名额，并在几小时内通过消息或邮件发送预订确认和接送时间。","如无法确认预订，我们将全额退款。如有疑问，随时联系我们。","通过 WhatsApp 联系我们","返回行程列表","付款参考号："],
+ja:["お支払いが完了しました。ありがとうございます！","お支払いと予約情報を受け取りました。催行会社に空きを確認し、数時間以内にメッセージまたはメールで予約確定とお迎え時間をお送りします。","確定できない場合は全額返金いたします。ご不明点はいつでもメッセージでどうぞ。","WhatsAppで問い合わせる","ツアー一覧へ戻る","お支払い参照番号："],
+ru:["Оплата получена — спасибо!","Мы получили оплату и данные бронирования. Проверим наличие мест у оператора и в течение нескольких часов пришлём подтверждение и время трансфера сообщением или письмом.","Если подтвердить бронирование не получится, мы вернём деньги полностью. Пишите нам в любое время.","Написать в WhatsApp","К списку туров","Номер платежа: "]};
+var ref=(new URLSearchParams(location.search).get("s")||"").replace(/[^A-Za-z0-9_]/g,"").slice(-14);
+function set(l){var s=S[l]||S.en;document.documentElement.lang=l;
+["t","p1","p2","wa","hm"].forEach(function(id,i){document.getElementById(id).textContent=s[i]});
+document.getElementById("ref").textContent=ref?s[5]+ref:"";
+document.getElementById("wa").href="https://wa.me/66947278644?text="+encodeURIComponent("Hello, I just paid on phuketshanti.com"+(ref?" (ref "+ref+")":"")+".");
+try{localStorage.setItem("shanti-lang",l)}catch(e){}}
+var L="en";try{L=localStorage.getItem("shanti-lang")||(navigator.language||"en").slice(0,2)}catch(e){}
+set(S[L]?L:"en");
+document.querySelectorAll(".lg button").forEach(function(b){b.onclick=function(){set(b.dataset.l)}});
+</script>
+</body>
+</html>

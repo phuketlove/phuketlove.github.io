@@ -268,8 +268,9 @@ dialog{border:0;border-radius:20px;padding:0;width:min(92vw,520px);background:va
    <label class="f"><span id="l_note"></span><textarea id="bnote" rows="2"></textarea></label>
    <div class="tot"><span id="l_tot"></span><b id="btot"></b></div><p class="sub tn2" id="btn2"></p>
   </div>
+  <p class="agr"><span data-i="agr1">결제하거나 예약 신청을 보내면 샨티트래블의 </span><a href="terms.html" target="_blank" data-i="lg_t">이용약관</a>, <a href="refund.html" target="_blank" data-i="lg_r">취소·환불 규정</a>, <a href="privacy.html" target="_blank" data-i="lg_p">개인정보처리방침</a><span data-i="agr2">에 동의하는 것으로 봐요.</span></p>
+  <div id="bnow"></div>
   <p class="sub" style="margin:14px 0 8px;font-weight:700;color:var(--ink)" id="l_send"></p>
-  <p class="agr"><span data-i="agr1">예약 신청을 보내면 샨티트래블의 </span><a href="terms.html" target="_blank" data-i="lg_t">이용약관</a>, <a href="refund.html" target="_blank" data-i="lg_r">취소·환불 규정</a>, <a href="privacy.html" target="_blank" data-i="lg_p">개인정보처리방침</a><span data-i="agr2">에 동의하는 것으로 봐요.</span></p>
   <div class="msgs"><button type="button" class="mb wa" data-m="wa"></button><button type="button" class="mb ln" data-m="line"></button><button type="button" class="mb kk" data-m="kakao"></button><button type="button" class="mb cp" data-m="copy"></button></div>
   <p class="sub" id="bmsg" style="margin-top:10px"></p>
   <div id="bpay"></div>
@@ -513,13 +514,16 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cat]");if(
 $("#hsf").addEventListener("submit",e=>{e.preventDefault();st.q=$("#hq").value;st.th="all";st.city="all";st.show=24;if(document.body.classList.contains("dv"))location.hash="";render();setTimeout(()=>document.getElementById("tours").scrollIntoView({behavior:"smooth"}),50)});
 const _render=render;render=function(){_render();cats();rails();$("#hq").value=st.q};
 
+function payNow(){const P=window.PAY||{};if(!P.checkout||!BO)return"";const{t,unk}=bkCalc(),n=bth(t);return`<div class="pnow"><b>${esc(T("pn_t"))}</b><small>${esc(T("pn_d",{n}))}</small>${unk||!t?`<p class="pw">${esc(T("pn_unk"))}</p>`:`<button type="button" class="btn b1" id="bpaynow">${esc(T("pn_b",{n}))}</button>`}<p class="pf">${esc(T("pn_f"))}</p><p class="pm" id="bpmsg"></p></div><p class="por">${esc(T("pn_or"))}</p>`}
 function payHTML(){const P=window.PAY||{},B=P.bank||{};if(!P.card&&!P.qr&&!B.no)return"";let tot="";try{tot=$("#btot").textContent||""}catch(e){}
  const n=tot&&/\d/.test(tot)?tot:"฿";let h=`<p class="pt">${esc(T("pay_t"))}</p><p class="pn">${esc(T("pay_note"))}</p>`;
  if(P.card)h+=`<div class="po"><b>${esc(T("pay_card"))}</b><small>${esc(T("pay_card_d",{n}))}</small><a class="pc" href="${esc(P.card)}" target="_blank" rel="noopener">${esc(T("pay_card"))} →</a></div>`;
  if(P.qr)h+=`<div class="po"><b>${esc(T("pay_qr"))}</b><small>${esc(T("pay_qr_d"))}</small><img src="${esc(P.qr)}" alt="Thai QR" loading="lazy"></div>`;
  if(B.no)h+=`<div class="po"><b>${esc(T("pay_bank"))}</b><div class="bk2">${esc(B.bank)}<br>${esc(B.name)}<br><b style="display:inline">${esc(B.no)}</b><br><button type="button" id="bcopy" data-no="${esc(B.no)}">${esc(T("pay_copy"))}</button></div></div>`;
  return h+`<p class="pd">${esc(T("pay_done"))}</p>`}
-function payRender(){const e=document.getElementById("bpay");if(e)e.innerHTML=payHTML()}
+function payRender(){const e=document.getElementById("bpay");if(e)e.innerHTML=payHTML();const w=document.getElementById("bnow");if(w&&!w.contains(document.activeElement))w.innerHTML=payNow()}
+document.addEventListener("click",async e=>{const b=e.target.closest("#bpaynow");if(!b||!BO)return;const m=$("#bpmsg"),dd=$("#bdate");if(!dd.value){dd.classList.add("bad");dd.focus();m.textContent=T("pn_date");return}
+ b.disabled=true;m.textContent=T("pn_w");try{const r=await fetch(window.PAY.checkout,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:BO.x.id,opt:+$("#bopt").value||0,n:BO.n,date:dd.value,hotel:$("#bhotel").value,name:$("#bname").value,note:$("#bnote").value,lang:LANG})});const j=await r.json();if(j.url){location.href=j.url;return}throw new Error(j.error||"x")}catch(err){m.textContent=T("pn_e");b.disabled=false}});
 document.addEventListener("click",e=>{const b=e.target.closest("#bcopy");if(!b)return;try{navigator.clipboard.writeText(b.dataset.no);b.textContent=T("pay_copied")}catch(_){}});
 document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#dlg"))setTimeout(payRender,0)});document.addEventListener("change",e=>{if(e.target.closest&&e.target.closest("#dlg"))setTimeout(payRender,0)});
 function setLang(l){LANG=LG[l]?l:"ko";try{localStorage.setItem("shanti-lang",LANG)}catch(e){}applyStatic();$("#chs").innerHTML=chHTML();render();if(cur)showDetail(cur.id)}
@@ -673,5 +677,6 @@ html{scroll-padding-top:120px}
 .agr{font-size:12.5px;color:var(--mute);margin:0 0 8px;line-height:1.5}.agr a{color:var(--sea)}
 </style>
 <style>.rft{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 10px}.rft th,.rft td{border:1px solid #e6e1d8;padding:9px 10px;text-align:left;vertical-align:top}.rft th{background:#f7f3ec;font-weight:700}.rft td.ok{color:#0a7a4a;font-weight:700;white-space:nowrap}.rft td.no{color:#b42318;font-weight:700;white-space:nowrap}.rfn{margin:0 0 8px;padding-left:18px;font-size:13px;color:#555;line-height:1.6}.rfa{font-size:13px;font-weight:600}</style>
+<style>.pnow{border:2px solid #0163ab;border-radius:12px;padding:12px;margin:8px 0;background:#f3f8fd}.pnow b{display:block;font-size:15px}.pnow small{display:block;color:#555;margin:2px 0 10px}.pnow .btn{width:100%;font-size:16px;padding:13px}.pnow .pf{font-size:12px;color:#555;margin:8px 0 0}.pnow .pm{font-size:13px;color:#b42318;margin:6px 0 0}.pnow .pw{font-size:13px;color:#8a5a00}.por{text-align:center;font-size:12px;color:#777;margin:6px 0}</style>
 </body>
 </html>
