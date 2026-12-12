@@ -493,7 +493,7 @@ document.querySelector(".msgs").addEventListener("click",async e=>{const b=e.tar
  if(!dd.value){dd.classList.add("bad");dd.focus();$("#bmsg").textContent=T("bk_need");return}
  const t=bkText(),u=encodeURIComponent(t),M=window.MSG||{};$("#bmsg").textContent="";
  if(b.dataset.m==="wa")window.open("https://wa.me/"+M.wa+"?text="+u,"_blank","noopener");
- else if(b.dataset.m==="line")window.open(M.line?"https://line.me/R/oaMessage/"+encodeURIComponent(M.line)+"/?"+u:"https://line.me/R/share?text="+u,"_blank","noopener");
+ else if(b.dataset.m==="line")window.open(M.line?"https://line.me/R/oaMessage/"+M.line.replace(/[^@\w.\-]/g,"")+"/?"+u:"https://line.me/R/share?text="+u,"_blank","noopener");
  else if(b.dataset.m==="kakao"){await bkCopy(t);$("#bmsg").textContent=T(M.kakao?"bk_kk_go":"bk_kk_none");if(M.kakao)window.open("https://pf.kakao.com/"+M.kakao+"/chat","_blank","noopener")}
  else{await bkCopy(t);b.textContent=T("copied");setTimeout(()=>b.textContent=T("bk_copy"),2500)}});
 $("#dclose").addEventListener("click",()=>$("#dlg").close());
