@@ -303,7 +303,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(92vw,520px);background:va
 </div></footer>
 
 <script src="i18n.js?v=b202f4c2"></script>
-<script src="titles.js?v=5babf2e3"></script>
+<script src="titles.js?v=85ac5cb1"></script>
 <script src="book.js?v=9629f267"></script>
 <script src="refunds.js?v=a11205f3"></script>
 <script>
@@ -405,7 +405,7 @@ const D=[
 [6092283,"[푸켓] 산호섬 투어 | 스피드보트 · 스노클링 · 점심 포함 풀데이",42801,0,0,"호핑 투어","푸켓",1],
 [4744517,"🦕 [푸켓] 다이노 파크 미니골프 입장권 | 공룡 테마 18홀 · 아이와 함께",30739,0,0,"골프","푸켓",1],
 [7300472,"[방콕 출발] 아유타야 오후 감성투어 | 고대 유적부터 황금빛 선셋까지",38988,0,0,"역사 문화 명소 투어","방콕",1],
-[9100001,"✨ [푸켓] 프라이빗 스피드보트 단독 대여 | 피피·카이·제임스본드·라차 코스 선택 (견적 문의)",0,0,0,"호핑 투어","푸켓",1],
+[9100001,"✨ [푸켓] 프라이빗 스피드보트 단독 대여 | 피피·카이·제임스본드·라차 코스 선택 (1~8명 1척)",929949,0,0,"호핑 투어","푸켓",1],
 [9100002,"🌙 [푸켓] 존 그레이 홍 바이 스타라이트 | 해상 동굴 카누 · 로이끄라통 · 점심·저녁 포함",0,0,0,"호핑 투어","푸켓",1],
 [9100003,"🎡 [푸켓] 카니발 매직 입장권 | 카말라 야간 테마파크 · 로열석·뷔페·픽업 선택 (견적 문의)",0,0,0,"쇼/이벤트","푸켓",1],
 [9100004,"✈️ [푸켓 공항] 패스트트랙 입국·출국 | 에어브리지 미팅 · 우선 심사 (견적 문의)",0,0,0,"그 외 여행편의","푸켓",1],
@@ -472,7 +472,7 @@ const CK=["ct_phone","ct_mail","ct_office"];
 const MSGB=()=>{const M=window.MSG||{},t=encodeURIComponent(T("inq",{t:""}));return `<a class="ch wa" href="https://wa.me/${M.wa}?text=${t}" target="_blank" rel="noopener"><b>${esc(T("ct_wa"))}</b><span>+${esc(M.wa)}</span></a><a class="ch ln" href="${M.line?"https://line.me/R/ti/p/"+encodeURIComponent(M.line):"https://line.me/R/share?text="+t}" target="_blank" rel="noopener"><b>${esc(T("ct_line"))}</b><span>${esc(M.line||"LINE")}</span></a><a class="ch kk" ${M.kakao?`href="https://pf.kakao.com/${M.kakao}/chat" target="_blank" rel="noopener"`:""}><b>${esc(T("ct_kakao"))}</b><span>${esc(M.kakao?"KakaoTalk":"…")}</span></a>`};
 const chHTML=()=>MSGB()+(CONTACT.length?CONTACT.map(([n,v,u],i)=>`<a class="ch" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""}><b>${esc(LANG==="ko"?n:T(CK[i]))}</b><span>${esc(v)}</span></a>`).join(""):"");
 $("#chs").innerHTML=chHTML();
-let BO=null;window.OPTS=window.OPTS||{};fetch("opts.json?v=977def15").then(r=>r.ok?r.json():{}).then(j=>{window.OPTS=j||{}}).catch(()=>{});
+let BO=null;window.OPTS=window.OPTS||{};fetch("opts.json?v=d27271f1").then(r=>r.ok?r.json():{}).then(j=>{window.OPTS=j||{}}).catch(()=>{});
 const bth=n=>"฿"+Math.round(n).toLocaleString("en-US");
 function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
 function bkCalc(){const x=BO.x,o=BO.o[+$("#bopt").value||0],n=BO.n;$("#bpax").querySelectorAll(".pu").forEach(e=>{const k=e.dataset.k,v=o[k];e.textContent=v==null?T("bk_ask"):(v===0?"฿0":bth(v))});
