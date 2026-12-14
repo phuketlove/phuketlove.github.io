@@ -491,7 +491,7 @@ const CK=["ct_phone","ct_mail","ct_office"];
 const MSGB=()=>{const M=window.MSG||{},t=encodeURIComponent(T("inq",{t:""}));return `<a class="ch wa" href="https://wa.me/${M.wa}?text=${t}" target="_blank" rel="noopener"><b>${esc(T("ct_wa"))}</b><span>+${esc(M.wa)}</span></a><a class="ch ln" href="${M.line?"https://line.me/R/ti/p/"+encodeURIComponent(M.line):"https://line.me/R/share?text="+t}" target="_blank" rel="noopener"><b>${esc(T("ct_line"))}</b><span>${esc(M.line||"LINE")}</span></a><a class="ch kk" ${M.kakao?`href="https://pf.kakao.com/${M.kakao}/chat" target="_blank" rel="noopener"`:""}><b>${esc(T("ct_kakao"))}</b><span>${esc(M.kakao?"KakaoTalk":"…")}</span></a>`};
 const chHTML=()=>MSGB()+(CONTACT.length?CONTACT.map(([n,v,u],i)=>`<a class="ch" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""}><b>${esc(LANG==="ko"?n:T(CK[i]))}</b><span>${esc(v)}</span></a>`).join(""):"");
 $("#chs").innerHTML=chHTML();
-let BO=null;window.OPTS=window.OPTS||{};fetch("opts.json?v=c50f89e9").then(r=>r.ok?r.json():{}).then(j=>{window.OPTS=j||{}}).catch(()=>{});
+let BO=null;window.OPTS=window.OPTS||{};fetch("opts.json?v=f0de6920").then(r=>r.ok?r.json():{}).then(j=>{window.OPTS=j||{}}).catch(()=>{});
 const bth=n=>"฿"+Math.round(n).toLocaleString("en-US");
 function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
 function bkCalc(){const x=BO.x,o=BO.o[+$("#bopt").value||0],n=BO.n;$("#bpax").querySelectorAll(".pu").forEach(e=>{const k=e.dataset.k,v=o[k];e.textContent=v==null?T("bk_ask"):(v===0?"฿0":bth(v))});
