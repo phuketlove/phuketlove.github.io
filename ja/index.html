@@ -206,6 +206,7 @@ html:is([lang=ja],[lang=zh],[lang=th]) body{word-break:normal;overflow-wrap:anyw
 
 </div>
 <style>
+.rvx figure{margin:0 0 12px;background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}.rvx blockquote{margin:6px 0 8px;white-space:pre-line}.rvx figcaption{font-size:13.5px;color:var(--mute)}.rvx .st,.rva i{color:#f5a524;font-style:normal;letter-spacing:1px}.rva{font-size:18px;margin:0 0 10px}.rvp{display:inline-block;margin-left:6px;font-size:12px;background:var(--sand);border-radius:6px;padding:1px 6px}.rvw{display:inline-flex;margin-top:6px;text-decoration:none}
 #detail{display:none;background:var(--bg);min-height:100vh}
 body.dv #detail{display:block}body.dv .hide-dv{display:none}
 .dt{max-width:920px;margin:0 auto;padding:16px max(4vw,16px) 64px}
@@ -543,10 +544,20 @@ fetch("thumbs.json?v=496438c7").then(r=>r.ok?r.json():{}).then(j=>{TI=j||{};rend
 const NOTMRT=/최저가보장|추가 혜택|특가|쿠폰|마이리얼트립/;
 let cur=null;
 function refH(id){if(!window.RFT)return"";const k=(window.RF||{})[id]||"D",L=RFL[LANG]?LANG:"en",r=RFT[k][L]||RFT[k].en,l=RFL[L],q=L==="ko"||L==="th"?"?lang="+L:"";return`<table class="rft"><tr><th>${esc(l.h[0])}</th><th>${esc(l.h[1])}</th></tr>${r.map(([a,b])=>`<tr><td>${esc(a)}</td><td${/100|全額|全额/.test(b)?' class="ok"':/불가|No |ไม่|不|Без/.test(b)?' class="no"':""}>${esc(b)}</td></tr>`).join("")}</table><ul class="rfn">${l.n.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><p><a class="rfa" href="refund.html${q}" target="_blank">${esc(l.a)} →</a></p>`}
+const RVL={ko:{t:"홈페이지 후기",w:"후기 쓰기",e:"아직 홈페이지에 올라온 후기가 없어요. 이 투어를 다녀오셨다면 첫 후기를 남겨 주세요.",p:"혜택을 받고 작성한 후기"},
+en:{t:"Reviews on this site",w:"Write a review",e:"No reviews on this site yet. If you joined this tour, be the first to write one.",p:"Reviewer received a benefit"},
+th:{t:"รีวิวบนเว็บไซต์นี้",w:"เขียนรีวิว",e:"ยังไม่มีรีวิวบนเว็บไซต์นี้ ถ้าคุณเคยไปทัวร์นี้ มาเป็นคนแรกที่รีวิวกัน",p:"ผู้รีวิวได้รับสิทธิพิเศษ"},
+zh:{t:"本站评价",w:"写评价",e:"本站暂无评价。参加过此行程？欢迎写下第一条评价。",p:"评价者获得了优惠"},
+ja:{t:"このサイトのレビュー",w:"レビューを書く",e:"このサイトにはまだレビューがありません。参加された方はぜひ最初のレビューを。",p:"特典を受け取って書かれたレビュー"},
+ru:{t:"Отзывы на сайте",w:"Оставить отзыв",e:"На сайте пока нет отзывов. Если вы были на этом туре, напишите первый.",p:"Автор получил бонус"}};
+let RVJ=null;async function getRV(){if(RVJ)return RVJ;try{RVJ=await fetch("reviews.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{})}catch(e){RVJ={}}return RVJ}
+function rvH(id,list){const t=RVL[LANG]||RVL.en,n=list.length,avg=n?list.reduce((a,r)=>a+r.r,0)/n:0;
+ return `<div class="rvx">${n?`<p class="rva"><i>★</i> <b>${avg.toFixed(1)}</b> · ${n}</p>${list.map(r=>`<figure><span class="st">${"★".repeat(r.r)}${"☆".repeat(5-r.r)}</span><blockquote>${esc(r.t)}</blockquote><figcaption>${esc([r.n,r.c,r.d].filter(Boolean).join(" · "))}${r.p?` <span class="rvp">${esc(t.p)}</span>`:""}</figcaption></figure>`).join("")}`:`<p class="sub">${esc(t.e)}</p>`}<a class="btn rvw" href="review.html?id=${id}&lang=${LANG}">${esc(t.w)}</a></div>`}
 async function showDetail(id){const x=P.find(p=>p.id==id);if(!x){location.hash="";return}{const ti=document.getElementById("tour-info");if(ti)ti.remove();}
  document.body.classList.add("dv");window.scrollTo(0,0);const w=$("#dtw");w.innerHTML=`<button class="back" id="back">${esc(T("back"))}</button><p class="sub">${esc(T("loading"))}</p>`;
  let d=null;try{d=await fetch(`data/${id}.json`).then(r=>r.ok?r.json():null)}catch(e){}
  let tr=null,FQ=null,BK=null;if(LANG!=="ko"){try{const j=await fetch(`tr/${id}.json`).then(r=>r.ok?r.json():null);tr=j&&j[LANG];FQ=j&&j.faq?(j.faq[LANG]||j.faq.en||null):null;BK=(LANG!=='ko'&&j&&j.blk)?(j.blk[LANG]||j.blk.en||null):null;if(tr&&tr.some(c=>c.r)){if(!window.__SH)window.__SH=await fetch("tr/_shared.json").then(r=>r.json()).catch(()=>({}));tr=tr.map(c=>c.r?((window.__SH[c.r]||{})[LANG]||null):c).filter(Boolean)}}catch(e){}}
+ const RV=await getRV();
  if(location.hash!=="#p"+id)return;cur=x;
  const gal=d&&d.g.length?d.g:(TI[id]?[TI[id]]:[]);
  const sec=(k,t,body)=>body?`<section class="dsec" id="s-${k}"><h2>${t}</h2>${body}</section>`:"";
@@ -554,7 +565,7 @@ async function showDetail(id){const x=P.find(p=>p.id==id);if(!x){location.hash="
  if(tr&&d&&d.intro){const rel=[...new Set([...d.intro.matchAll(/href="#p(\d+)"/g)].map(m=>m[1]))].map(r=>P.find(p=>p.id==r)).filter(Boolean);if(rel.length)tr=tr.concat([{h:T("rel"),L:rel}])}
  const PH=(d&&d.g||[]).slice(1);const trH=tr?`<div class="tcs">${tr.map((c,ci)=>`${ci%2===1&&PH[(ci>>1)%Math.max(PH.length,1)]?`<img class="tph" src="${PH[(ci>>1)%PH.length]}" alt="" loading="lazy">`:""}<div class="tc"><h3>${esc(c.h)}</h3>${c.s?`<p>${esc(c.s)}</p>`:""}${c.i?`<ol>${c.i.map(([a,b])=>`<li><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:""}</li>`).join("")}</ol>`:""}${c.w?`<div class="tw">${c.w.map(x=>`<p>⚠ ${esc(x)}</p>`).join("")}</div>`:""}${c.L?`<ul class="trl">${c.L.map(p=>`<li><a href="#p${p.id}">${esc(H(p))}</a> <small>${baht(p.p)}~</small></li>`).join("")}</ul>`:""}${c.n?`<div class="tn">${c.n.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:""}</div>`).join("")}</div>`:"";
  const KN=LANG!=="ko"&&!tr?`<p class="sub" style="background:var(--sand);padding:10px 12px;border-radius:10px">${esc(T("koNote"))}</p>`:"";
- const S=[["intro",T("t_intro"),trH||(d&&d.intro?`<div class="intro">${d.intro}</div>`:"")],["inc",T("t_inc"),blk((BK&&BK.inc)||(d&&d.inc))],["use",T("t_use"),blk((BK&&BK.use)||(d&&d.use))],["ess",T("t_ess"),blk((BK&&BK.ess)||(d&&d.ess))],["ref",T("t_ref"),refH(id)||blk(d&&d.ref)],["faq",T("t_faq"),(FQ||(d&&d.faq)||[]).length?`<div class="faq">${(FQ||d.faq).map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>`:""]].filter(s=>s[2]);
+ const S=[["intro",T("t_intro"),trH||(d&&d.intro?`<div class="intro">${d.intro}</div>`:"")],["inc",T("t_inc"),blk((BK&&BK.inc)||(d&&d.inc))],["use",T("t_use"),blk((BK&&BK.use)||(d&&d.use))],["ess",T("t_ess"),blk((BK&&BK.ess)||(d&&d.ess))],["ref",T("t_ref"),refH(id)||blk(d&&d.ref)],["faq",T("t_faq"),(FQ||(d&&d.faq)||[]).length?`<div class="faq">${(FQ||d.faq).map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>`:""],["rv",esc((RVL[LANG]||RVL.en).t),rvH(id,RV[id]||[])]].filter(s=>s[2]);
  const tags=d?d.tags.filter(t=>!NOTMRT.test(t)):[];
  w.innerHTML=`<button class="back" id="back">${esc(T("back"))}</button>
  <div class="gal"><div class="gs" id="gs">${gal.map((u,i)=>`<img src="${esc(u)}" alt="${esc(H(x))} ${i+1}" ${i?'loading="lazy"':""}>`).join("")}</div>${gal.length>1?`<button class="gn l" id="gl" aria-label="이전 사진">‹</button><button class="gn r" id="gr" aria-label="다음 사진">›</button><span class="gc" id="gcn">1 / ${gal.length}</span>`:""}</div>
