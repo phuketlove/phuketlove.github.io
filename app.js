@@ -133,8 +133,9 @@ const cityList=["푸켓","카오락","끄라비","파타야","방콕"];
 /* ---- 화면 ---- */
 const M=window.META||{},$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* 판매중지: 하누만월드 (2026-12-27) */
-const OFF=new Set([6126637]);
-const P=ALL.filter(x=>!OFF.has(x.id));
+const OFF=new Set([6126637,3887499]);
+const PM=window.PMIN||{min:{},grp:[]},GR=new Set(PM.grp);
+const P=ALL.filter(x=>!OFF.has(x.id));P.forEach(x=>{const m=PM.min[x.id];if(m)x.p=m*38.91});
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ROOT=document.baseURI.replace(/[?#].*$/,"").replace(/[^/]*$/,"");
 if(!document.querySelector("base")){const b=document.createElement("base");b.href=ROOT;document.head.prepend(b)}
@@ -148,8 +149,8 @@ const CI={sea:'<path d="M3 18c2.500-2 4-2 6 0s3.500 2 6 0 3.500-2 6 0M5 14l1.500
 const DST=[["phi",/피피/,"img/p/5914352-2.webp"],["sim",/시밀란/,"img/p/4969296-2.webp"],["jb",/제임스본드|팡아/,"img/p/4883524-1.webp"],["ele",/코끼리/,"img/p/3887509-1.webp"],["rac",/라차|라야|산호|바나나/,"img/p/5844536-2.webp"],["khai",/카이섬/,"img/p/3887411-1.webp"],["sur",/수린/,"img/p/4961321-1.webp"],["kra",null,"img/p/6005812-1.webp"]];
 const inD=(k,x)=>{const d=DST.find(v=>v[0]===k);return x.th!=="move"&&(d[1]?d[1].test(x.raw):x.city.includes("끄라비"))};
 const starH=x=>x.n?`<i>★</i> <b>${x.sc.toFixed(1)}</b> (${won(x.n)})`:esc(T("newp"));
-const fromH=x=>x.p?`${esc(T("v_from"))} <b>${baht(x.p)}</b>`:`<b style="font-size:16px">${baht(0)}</b>`;
-const hrs=x=>{const h=M[x.id]&&M[x.id].h;return h&&h<=24?T("v_hrs",{h}):""};
+const fromH=x=>x.p?`${esc(T("v_from"))} <b>${baht(x.p)}</b>${GR.has(x.id)?" / "+esc(T("x_grp")):""}`:`<b style="font-size:16px">${baht(0)}</b>`;
+const hrs=x=>{const h=M[x.id]&&M[x.id].h;return h&&h<=24?(h===1?T("v_hr1"):T("v_hrs",{h})):""};
 const heart=id=>`<button type="button" class="ht2" data-w="${id}" aria-pressed="${wish.has(id)}" aria-label="${esc(T("v_save"))}">${ic("heart","")}</button>`;
 function card(x){const t=TH[x.th],im=IMG(x),f=[hrs(x)&&esc(hrs(x)),x.fr?`<span class="ok">${esc(T("fr"))}</span>`:""].filter(Boolean).join(" · ");
  return `<a class="card" href="tour/${x.id}.html" data-id="${x.id}"><div class="ca" style="background:${t.c[1]}">${im?`<img src="${im}" alt="" loading="lazy">`:`<svg viewBox="0 0 64 60" aria-hidden="true">${t.i}</svg>`}${x.n>=30?`<span class="bd">${esc(T("pop"))}</span>`:""}${heart(x.id)}</div><div class="cb"><h3>${esc(H(x))}</h3>${Sb(x)?`<p class="cs">${esc(Sb(x))}</p>`:""}<p class="cf">${f||x.city.map(c=>esc(cityN(c))).join(" · ")}</p><div class="cp"><span class="star">${starH(x)}</span><span class="price">${fromH(x)}</span></div></div></a>`}
@@ -214,7 +215,7 @@ const MSGB=()=>{const M=window.MSG||{},t=encodeURIComponent(T("inq",{t:""}));ret
 const chHTML=()=>MSGB()+(CONTACT.length?CONTACT.map(([n,v,u],i)=>`<a class="ch" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""}><b>${esc(LANG==="ko"?n:T(CK[i]))}</b><span>${esc(v)}</span></a>`).join(""):"");
 let BO=null;window.OPTS=window.OPTS||{};fetch(ROOT+"opts.json?v=7b89d644").then(r=>r.ok?r.json():{}).then(j=>{window.OPTS=j||{};if(cur){const v=$("#bdate").value;openP(cur.id);$("#bdate").value=v}}).catch(()=>{});
 const bth=n=>"฿"+Math.round(n).toLocaleString("en-US");
-function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
+function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u,g:v.g}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
 function bkCalc(){const x=BO.x,o=BO.o[+$("#bopt").value||0],n=BO.n;$("#bpax").querySelectorAll(".pu").forEach(e=>{const k=e.dataset.k,v=o[k];e.textContent=v==null?T("bk_ask"):(v===0?"฿0":bth(v))});
  let t=0,unk=false;for(const k of["a","c","i"]){if(!n[k])continue;const v=o[k];if(v==null)unk=true;else t+=v*n[k]}
  $("#btot").textContent=(t?bth(t):"฿0")+(unk?" +":"");$("#btn2").textContent=(unk?T("bk_tot_n")+" · ":"")+T("bk_tot_n2");return{t,unk,o}}
@@ -223,6 +224,7 @@ function bkText(){const x=BO.x,{t,unk,o}=bkCalc(),n=BO.n,pp=T("bk_pp");const ppl
  if($("#btel").value.trim())L.push(T("nf_tel")+": "+$("#btel").value.trim());if(!$("#fflt").hidden&&$("#bflt").value.trim())L.push(T("nf_flt")+": "+$("#bflt").value.trim());const r=$("#bnote").value.trim();if(r)L.push(T("bk_m_r")+": "+r);return L.join("\n")}
 function bkPax(){const o=BO.o[+$("#bopt").value||0]||{};const u=o.u||0;if(BO.u!==u){BO.u=u;BO.n=u===1?{a:1,c:0,i:0}:{a:2,c:0,i:0}}
  const rows=u===1?[["a","bk_q","bk_qd"]]:u===2?[["a","bk_pn","bk_pnd"]]:[["a","bk_a","bk_ad"],["c","bk_c","bk_cd"],["i","bk_i","bk_id"]];
+ if(o.g){BO.n={a:1,c:0,i:0};$("#bpax").innerHTML="";return}
  $("#bpax").innerHTML=rows.map(([k,l,d])=>`<div class="pr"><div class="pl"><b>${esc(T(l))}</b><small>${esc(T(d))}</small></div><span class="pu" data-k="${k}"></span><div class="st"><button type="button" data-p="${k}" data-d="-1" aria-label="-">−</button><output id="bn_${k}">${BO.n[k]}</output><button type="button" data-p="${k}" data-d="1" aria-label="+">+</button></div></div>`).join("")}
 /* ---- 예약 칸: PC는 오른쪽 고정, 핸드폰은 아래에서 올라오는 창 ---- */
 const wide=matchMedia("(min-width:901px)");
@@ -233,9 +235,10 @@ function openP(id){const x=P.find(p=>p.id==id);if(!x)return;$("#dh").textContent
  BO={x,o:bkOpts(x),n:{a:st.ppl,c:0,i:0},u:0};
  [["l_date","bk_date"],["l_opt","bk_opt"],["l_hotel","bk_hotel"],["l_name","bk_name"],["l_tel","nf_tel"],["l_flt","nf_flt"],["l_note","bk_note"],["l_tot","v_total"]].forEach(([i,k])=>$("#"+i).textContent=T(k));
  $("#bhotel").placeholder=T("bk_hotel_ph");$("#bnote").placeholder=T("bk_note_ph");$("#bname").placeholder=T("nf_name_ph");$("#btel").placeholder="+82 10 1234 5678";$("#bflt").placeholder="KE663 · 14:30";$("#fflt").hidden=x.id!=3887414;$$("#dl .bad").forEach(e=>e.classList.remove("bad"));$("#bmsg").textContent="";
- const dd=$("#bdate");dd.min=today();dd.classList.remove("bad");if(st.date&&!dd.value)dd.value=st.date;
+ const dd=$("#bdate"),mn=firstDay(x);dd.min=mn;dd.classList.remove("bad");if(st.date&&!dd.value)dd.value=st.date;if(dd.value&&dd.value<mn)dd.value="";qdays();
+ const sv=store.get("shanti-me",{});for(const k of["bname","btel","bhotel"])if(!$("#"+k).value&&sv[k])$("#"+k).value=sv[k];
  $("#bopt").innerHTML=BO.o.map((o,i)=>`<option value="${i}">${esc(o.n)}${o.a!=null?" · "+bth(o.a):""}</option>`).join("");
- $("#bpr").innerHTML=x.p?`${esc(T("v_from"))} <b>${baht(x.p)}</b>`:`<b>${baht(0)}</b>`;
+ $("#bpr").innerHTML=x.p?fromH(x):`<b>${baht(0)}</b>`;
  const k=(window.RF||{})[x.id]||"D",R=window.RFT&&RFT[k]&&(RFT[k][LANG]||RFT[k].en);$("#bfr").textContent=R&&x.fr?`${R[0][0]} · ${R[0][1]}`:"";
  bkPax();$$(".msgs .mb").forEach(b=>b.textContent=T({wa:"bk_wa",line:"bk_line",kakao:"bk_kakao",copy:"bk_copy"}[b.dataset.m]));bkCalc();payRender()}
 
@@ -248,6 +251,19 @@ function needMiss(){const v=i=>$(i).value.trim();
  if(!$("#fflt").hidden&&v("#bflt").length<3)return["#bflt","nf_e_flt"];return null}
 const bkExtra=()=>["WhatsApp/Tel: "+$("#btel").value.trim(),$("#fflt").hidden?"":"Flight/Time: "+$("#bflt").value.trim(),$("#bnote").value.trim()].filter(Boolean).join(" | ").slice(0,450);
 document.addEventListener("input",ev=>{const q=ev.target;if(q.closest&&q.closest("#dl"))q.classList.remove("bad")});
+
+/* 푸켓 시간 기준 가장 이른 예약일: 차량·쇼는 당일, 그 외는 전날 저녁까지 */
+const bkk=n=>{const d=new Date(Date.now()+7*36e5+n*864e5);return d.toISOString().slice(0,10)};
+const bkH=()=>new Date(Date.now()+7*36e5).getUTCHours();
+const firstDay=x=>{const h=bkH();return bkk(x.th==="move"&&h<20?0:x.th==="show"&&h<16?0:x.th==="sea"?(h<18?1:2):(h<20?1:2))};
+function qdays(){const v=$("#bdate").value,mn=$("#bdate").min;$("#qd").innerHTML=[1,2,3,4,5].map(bkk).filter(d=>d>=mn).slice(0,4).map(d=>{const n=d===bkk(1)?T("x_tmr"):d===bkk(2)?T("x_d2"):new Intl.DateTimeFormat(LANG,{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00Z"));return`<button type="button" data-qd="${d}" aria-pressed="${v===d}">${esc(n)}</button>`}).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;$("#bdate").value=b.dataset.qd;$("#bdate").classList.remove("bad");st.date=b.dataset.qd;qdays()});
+$("#bdate").addEventListener("change",e=>{st.date=e.target.value;qdays()});
+document.addEventListener("change",e=>{if(["bname","btel","bhotel"].includes(e.target.id))store.set("shanti-me",{...store.get("shanti-me",{}),[e.target.id]:e.target.value.trim()})});
+function bdown(){const o=BO.o[+$("#bopt").value||0]||{},n=BO.n,L=[];if(o.a==null){$("#bdn").innerHTML="";return}
+ const add=(k,l,p)=>{if(n[k]&&p!=null)L.push([`${T(l)} ${n[k]} × ${bth(p)}`,p?bth(p*n[k]):"฿0"])};
+ if(o.g)L.push([T("x_gq"),""]);else if(o.u)n.a>1&&add("a",o.u===1?"bk_q":"bk_pn",o.a);else{add("a","bk_a",o.a);add("c","bk_c",o.c);add("i","bk_i",o.i)}
+ $("#bdn").innerHTML=L.length>1||(L[0]&&(o.g||n.a>1))?L.map(([a,b])=>`<div><span>${esc(a)}</span><span>${b}</span></div>`).join(""):""}
 
 $("#bpax").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b||!BO)return;const k=b.dataset.p;BO.n[k]=Math.max(0,Math.min(60,BO.n[k]+ +b.dataset.d));if(k==="a"&&BO.n.a<1&&(BO.u||BO.n.c<1))BO.n.a=1;$("#bn_"+k).textContent=BO.n[k];bkCalc();payRender()});
 $("#bopt").addEventListener("change",()=>{if(!BO)return;bkPax();bkCalc();payRender()});$("#bdate").addEventListener("change",e=>e.target.classList.remove("bad"));
@@ -262,9 +278,9 @@ document.querySelector(".msgs").addEventListener("click",async e=>{const b=e.tar
 $("#dclose").addEventListener("click",()=>$("#dlg").close());
 $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()});
 function payNow(){const Y=window.PAY||{};if(!Y.checkout||!BO)return"";const{t,unk}=bkCalc(),n=bth(t);const li=(i,s)=>`<li>${ic(i)}<span>${esc(s)}</span></li>`;
- return `<div class="pnow">${unk||!t?`<p class="pw">${esc(T("pn_unk"))}</p>`:`<button type="button" class="btn" id="bpaynow">${esc(T("pn_b",{n}).replace(/\s*→\s*$/,""))}</button><p class="pm" id="bpmsg"></p><ul>${li("ok",T("v_ref"))}${li("lock",T("v_secure"))}${li("talk",T("why4"))}</ul>`}</div>`}
+ return `<div class="pnow">${unk||!t?`<p class="pw">${esc(T("pn_unk"))}</p>`:`<button type="button" class="btn" id="bpaynow">${esc(T("pn_b",{n}).replace(/\s*→\s*$/,""))}</button><p class="pm" id="bpmsg"></p><ul>${li("ok",T("x_vn"))}${li("cal",T("v_ref"))}${li("lock",T("v_secure")+" · "+T("x_pm"))}</ul>`}</div>`}
 function payHTML(){const B=(window.PAY||{}).bank||{};return B.no?`<div class="po"><p>${esc(T("pay_note"))}</p><p style="margin-top:8px">${esc(B.bank)}<br>${esc(B.name)}<br><b>${esc(B.no)}</b></p><button type="button" id="bcopy" data-no="${esc(B.no)}">${esc(T("pay_copy"))}</button><p class="tn2" style="margin-top:10px">${esc(T("pay_done"))}</p></div>`:""}
-function payRender(){$("#bpay").innerHTML=payHTML();$("#bnow").innerHTML=payNow()}
+function payRender(){bdown();$("#btn2").textContent=T("x_full");$("#bpay").innerHTML=payHTML();$("#bnow").innerHTML=payNow()}
 
 document.addEventListener("click",async e=>{const b=e.target.closest("#bpaynow");if(!b||!BO)return;const m=$("#bpmsg"),dd=$("#bdate");const z=needMiss();if(z){const q=$(z[0]);q.classList.add("bad");q.focus();m.textContent=T(z[1]);return}
  b.disabled=true;m.textContent=T("pn_w");try{const r=await fetch(window.PAY.checkout,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:BO.x.id,opt:+$("#bopt").value||0,n:BO.n,date:dd.value,hotel:$("#bhotel").value,name:$("#bname").value,tel:$("#btel").value.trim(),note:bkExtra(),lang:LANG})});const j=await r.json();if(j.url){location.href=j.url;return}throw new Error(j.error||"x")}catch(err){m.textContent=T("pn_e");b.disabled=false}});
@@ -279,8 +295,43 @@ ru:{t:"Отзывы на сайте",w:"Оставить отзыв",e:"На с�
 let RVJ=null;async function getRV(){if(RVJ)return RVJ;try{RVJ=await fetch(ROOT+"reviews.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{})}catch(e){RVJ={}}return RVJ}
 function rvH(id,list){const t=RVL[LANG]||RVL.en,n=list.length,avg=n?list.reduce((a,r)=>a+r.r,0)/n:0;
  return `<div class="rvx">${n?`<p class="rva"><i>★</i> <b>${avg.toFixed(1)}</b> · ${n}</p>${list.map(r=>`<figure><span class="st">${"★".repeat(r.r)}${"☆".repeat(5-r.r)}</span><blockquote>${esc(r.t)}</blockquote><figcaption>${esc([r.n,r.c,r.d].filter(Boolean).join(" · "))}${r.p?` <span class="rvp">${esc(t.p)}</span>`:""}</figcaption></figure>`).join("")}`:`<p class="sub">${esc(t.e)}</p>`}<a class="btn rvw" href="review.html?id=${id}&lang=${LANG}">${esc(t.w)}</a></div>`}
+/* ---- v3: 채팅, 최근 본 투어, 골프·호텔 견적 ---- */
+const MS=window.MSG||{};
+const waURL=t=>"https://wa.me/"+MS.wa+"?text="+encodeURIComponent(t);
+const human=t=>`<div class="chm"><a class="mb wa" target="_blank" rel="noopener" href="${waURL(t)}">${esc(T("bk_wa"))}</a><a class="mb ln" target="_blank" rel="noopener" href="https://line.me/R/oaMessage/${MS.line}/?${encodeURIComponent(t)}">${esc(T("bk_line"))}</a><a class="mb kk" target="_blank" rel="noopener" href="https://pf.kakao.com/${MS.kakao}/chat">${esc(T("bk_kakao"))}</a></div>`;
+const seen=id=>{let a=store.get("shanti-seen",[]).filter(i=>i!==id);a.unshift(id);store.set("shanti-seen",a.slice(0,8))};
+function extra(){
+ const r=store.get("shanti-seen",[]).map(i=>P.find(p=>p.id===i)).filter(Boolean),e=$("#recent");e.hidden=!r.length;e.innerHTML=r.length?rail(T("x_rec"),r,""):"";
+ $("#gh").innerHTML=`<h2>${esc(T("g_t"))}</h2><p class="lead">${esc(T("g_p"))}</p><div class="ghs">${["golf"].map(k=>`<div><div><b>${esc(T("g_"+k))}</b><p>${esc(T("g_"+k+"p"))}</p></div><a class="btn ghost" target="_blank" rel="noopener" href="${waURL(T("g_msg",{s:T("g_"+k)}))}">${esc(T("g_b"))}</a></div>`).join("")}</div>`;
+ $("#cht").textContent=T("c_t");$("#chs2").textContent=T("c_s");$("#chi").placeholder=T("c_ph");$("#chb").setAttribute("aria-label",T("c_open"));$("#chlog").innerHTML="";chHi()}
+/* 채팅: 질문 뜻을 찾아 바로 답하고, 모르면 상담원으로 연결 */
+const QI=[[1,/pick ?up|lobby|meeting|airport sign|픽업|로비|미팅|어디서 만|รับ(ที่|ส่ง)|ล็อบบี้|接送|接我|大堂|送迎|お迎え|集合|трансфер|забер|встреч/i],[2,/cancel|refund|환불|취소|ยกเลิก|คืนเงิน|退款|取消|返金|キャンセル|возврат|отмен/i],[3,/\bpay|card|visa|promptpay|bank|결제|카드|계좌|송금|ชำระ|จ่าย|บัตร|โอน|付款|支付|刷卡|支払|カード|振込|оплат|карт/i],[5,/voucher|ticket when|confirmation|바우처|바우쳐|확정서|วอเชอร์|ใบยืนยัน|凭证|确认单|バウチャー|確認書|ваучер|подтвержд/i],[6,/child|kid|infant|baby|아이|어린이|아동|유아|아기|เด็ก|ทารก|儿童|孩子|婴儿|子供|子ども|幼児|дет|ребен|ребён/i],[4,/availab|vacan|seat left|full|today|tomorrow|자리|가능한가|가능해|예약 ?가능|오늘|내일|ว่าง|วันนี้|พรุ่งนี้|有位|名额|今天|明天|空き|今日|明日|мест|сегодня|завтра/i]];
+const say=(h,me)=>{const d=document.createElement("div");d.className="cm"+(me?" me":"");d.innerHTML=h;$("#chlog").append(d);$("#chlog").scrollTop=1e6;return d};
+const chips=()=>`<div class="chq">${[1,2,3,4,5,6].map(i=>`<button type="button" data-cq="${i}">${esc(T("c_q"+i))}</button>`).join("")}</div>`;
+function chHi(){say(`<p>${esc(T("c_hi"))}</p>${chips()}`)}
+const mini=L=>`<div class="cht">${L.map(x=>`<button type="button" data-id="${x.id}">${IMG(x)?`<img src="${IMG(x)}" alt="">`:"<i></i>"}<span><b>${esc(H(x))}</b><small>${baht(x.p)}${M[x.id]&&GR.has(x.id)?" / "+esc(T("x_grp")):""}</small></span></button>`).join("")}</div>`;
+async function answer(q){
+ const m=QI.find(([,r])=>r.test(q));let h="";
+ const ST=/^(tour|tours|price|cost|much|how|the|and|for|what|does|can|you|are|there|want|have|need|about|please|투어|얼마.*|가격|요금|예약|추천|할인|있나요|있어요|주세요|하고|싶어요|ทัวร์|ราคา|тур|туры|цена|сколько|стоит)$/;
+ const wd=[...new Set(q.toLowerCase().split(/[\s,.?!。？！]+/).filter(w=>w.length>(/[a-zа-я]/.test(w)?2:1)&&!ST.test(w)).map(w=>w.replace(/(에서|으로|은|는|이|가|을|를|도|요)$/,m=>w.length>m.length+1?"":m)))];
+ const sc=P.map(x=>{const s=(x.raw+" "+H(x)+" "+Sb(x)+" "+((window.TT&&TT.en&&TT.en[x.i])||"")).toLowerCase();return[x,wd.filter(w=>s.includes(w)).length]}).filter(v=>v[1]).sort((a,b)=>b[1]-a[1]||b[0].n-a[0].n);
+ const top=sc.length?sc.filter(v=>v[1]===sc[0][1]).slice(0,4).map(v=>v[0]):[];
+ if(cur&&(!top.length||top.includes(cur))&&/price|how much|cost|얼마|가격|요금|ราคา|เท่าไ|多少钱|价格|いくら|料金|цен|сколько стоит/i.test(q)){const o=bkOpts(cur).filter(v=>v.a!=null).slice(0,8);if(o.length)h+=`<p>${esc(T("c_opt"))}</p><ul>${o.map(v=>`<li>${esc(v.n)} · <b>${bth(v.a)}</b>${v.c!=null?` / ${esc(T("bk_c"))} ${bth(v.c)}`:""}</li>`).join("")}</ul>`}
+ if(m)h+=`<p>${esc(T("c_a"+m[0]))}</p>`;
+ if(!h&&/golf|골프|กอล์ฟ|高尔夫|ゴルフ|гольф/i.test(q))h=`<p>${esc(T("g_golf"))} · ${esc(T("g_golfp"))}</p>`+human(T("g_msg",{s:T("g_golf")}));
+ if(top.length&&(!m||sc[0][1]>1))h+=`<p>${esc(T("c_tours"))}</p>${mini(top)}`;
+ if(!h)h=`<p>${esc(T("c_no"))}</p>`+human(q);
+ else h+=`<button type="button" class="chu" data-hu="${esc(q)}">${esc(T("c_hum"))}</button>`;
+ say(h)}
+$("#chb").addEventListener("click",()=>{const c=$("#chat"),o=c.hidden;c.hidden=!o;$("#chb").setAttribute("aria-expanded",o);if(o&&wide.matches)$("#chi").focus()});
+$("#chx").addEventListener("click",()=>{$("#chat").hidden=true;$("#chb").setAttribute("aria-expanded",false);$("#chb").focus()});
+$("#chf").addEventListener("submit",e=>{e.preventDefault();const q=$("#chi").value.trim();if(!q)return;$("#chi").value="";say(esc(q),1);answer(q)});
+$("#chlog").addEventListener("click",e=>{let b;if(b=e.target.closest("[data-cq]")){say(esc(b.textContent),1);say(`<p>${esc(T("c_a"+b.dataset.cq))}</p><button type="button" class="chu" data-hu="${esc(b.textContent)}">${esc(T("c_hum"))}</button>`)}
+ else if(b=e.target.closest("[data-hu]")){b.outerHTML=human((cur?H(cur)+"\n":"")+b.dataset.hu)}
+ else if(e.target.closest("[data-id]")&&!wide.matches)$("#chat").hidden=true});
+
 let cur=null;
-const chk=(o,i)=>{const it=o&&o.items&&o.items[i];if(!it)return[];return it.d.join("\n").split(/\r?\n/).map(s=>s.replace(/^[\s\-–•*·✔️✓❌✅☑️]+/u,"").trim()).filter(Boolean)};
+const chk=(o,i)=>{const it=o&&o.items&&o.items[i];if(!it)return[];return it.d.join("\n").split(/\r?\n/).map(s=>s.replace(/^[\s\-–•*·✔️✓❌✅☑️]+/u,"").replace(/^\d{1,2}[.)]\s*/,"").trim()).filter(Boolean)};
 function mosaic(x,g){if(!g.length){const t=TH[x.th];return `<div class="ph0" style="background:${t.c[1]}"><div><svg viewBox="0 0 64 60" aria-hidden="true">${t.i}</svg><p>${esc(T("v_noimg"))}</p></div></div>`}
  const n=g.length>=5?5:g.length>=3?3:1;return `<div class="mos n${n}">${(wide.matches?g.slice(0,n):g).map((u,i)=>`<button type="button" data-lb="${i}" aria-label="${esc(H(x))} ${i+1}"><img src="${esc(u)}" alt="${esc(H(x))} ${i+1}" ${i>4||(!wide.matches&&i)?'loading="lazy"':""}></button>`).join("")}${g.length>1?`<button type="button" class="all" data-lb="0">${esc(T("v_photos",{n:g.length}))}</button>`:""}</div>`}
 async function showDetail(id){const x=P.find(p=>p.id==id);if(!x){location.hash="";return}const ti=document.getElementById("tour-info");if(ti)ti.remove();
@@ -289,7 +340,7 @@ async function showDetail(id){const x=P.find(p=>p.id==id);if(!x){location.hash="
  const[d,j,RV]=await Promise.all([J(`data/${id}.json`),LANG!=="ko"?J(`tr/${id}.json`):null,getRV()]);
  let tr=j&&j[LANG]||null;const FQ=j&&j.faq?(j.faq[LANG]||j.faq.en||null):null,BK=j&&j.blk?(j.blk[LANG]||j.blk.en||null):null;
  if(tr&&tr.some(c=>c.r)){if(!window.__SH)window.__SH=await J("tr/_shared.json")||{};tr=tr.map(c=>c.r?((window.__SH[c.r]||{})[LANG]||null):c).filter(Boolean)}
- if(location.hash!=="#p"+id)return;cur=x;const m=M[id]||{},tags=d?d.tags:[],g=d?d.g:[];
+ if(location.hash!=="#p"+id)return;cur=x;seen(x.id);const m=M[id]||{},tags=d?d.tags:[],g=d?d.g:[];
  const inc=(BK&&BK.inc)||(d&&d.inc),A=chk(inc,0),B=chk(inc,1);
  const blk=o=>o&&o.items&&o.items.length?o.items.map(it=>`${it.t?`<h4>${esc(it.t)}</h4>`:""}${it.d.map(t=>`<p class="pre">${esc(t)}</p>`).join("")}`).join(""):"";
  const isInc=c=>c.i&&c.i.length<=3&&/^(included|not included|รวม|ไม่รวม|包含|不包含|含まれ|включено)/i.test(c.i[0][0]);
@@ -306,7 +357,7 @@ async function showDetail(id){const x=P.find(p=>p.id==id);if(!x){location.hash="
  <h1>${esc(H(x))}</h1>${Sb(x)?`<p class="dsub">${esc(Sb(x))}</p>`:""}
  <div class="dm"><span class="star">${starH(x)}</span><span>${x.city.map(c=>esc(cityN(c))).join(" · ")}</span><span class="sp"><button type="button" id="share">${ic("share")}<span>${esc(T("v_share"))}</span></button><button type="button" data-w="${x.id}" aria-pressed="${wish.has(x.id)}">${ic("heart")}<span>${esc(T(wish.has(x.id)?"v_saved":"v_save"))}</span></button></span></div>
  <div class="d2"><div>${mosaic(x,g)}${F.length?`<div class="fx">${F.map(([i,a,b])=>`<div>${ic(i)}<span>${esc(a)}${b?`<small>${esc(b)}</small>`:""}</span></div>`).join("")}</div>`:""}
- ${LANG==="ko"?sec("inc",T("t_inc"),incH)+sec("intro",T("t_intro"),intro):sec("intro",T("t_intro"),intro)+sec("inc",T("t_inc"),incH)}
+ ${hlH(tr)}${LANG==="ko"?sec("inc",T("t_inc"),incH)+sec("intro",T("t_intro"),intro):sec("intro",T("t_intro"),intro)+sec("inc",T("t_inc"),incH)}
  ${sec("ref",T("t_ref"),refH(id)||blk(d&&d.ref))}${acc(T("t_use"),blk((BK&&BK.use)||(d&&d.use)))}${acc(T("t_ess"),blk((BK&&BK.ess)||(d&&d.ess)))}
  ${sec("faq",T("t_faq"),fq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join(""))}
  ${sec("rv",(RVL[LANG]||RVL.en).t,rvH(id,(RV&&RV[id])||[]))}</div><aside class="side" id="side"></aside></div>
@@ -316,6 +367,8 @@ async function showDetail(id){const x=P.find(p=>p.id==id);if(!x){location.hash="
  LBG=g}
 const $fr=id=>{const R=window.RFT&&RFT[(window.RF||{})[id]||"D"],r=R&&(R[LANG]||R.en);return r?r[0][0]:""};
 let LBG=[];
+const SK=/^(includ|not includ|what to bring|schedule|note|please|pickup time|vehicles|extra|รวม|ไม่รวม|包含|不包含|含まれ|включ|\d{1,2}[:.]\d\d)/i;
+const hlH=tr=>{if(!tr)return"";const c=tr.slice(0,4).find(c=>c.i&&c.i.length>=3&&c.i.filter(v=>!SK.test(v[0])&&!/^\D{0,6}\d{1,2}:\d\d/.test(v[0])).length>=3);if(!c)return"";const L=c.i.filter(v=>!SK.test(v[0])).slice(0,6);return`<section class="ds hl"><h2>${esc(T("x_hl"))}</h2><ul>${L.map(v=>`<li>${ic("ok")}<span>${esc(v[0])}</span></li>`).join("")}</ul></section>`};
 document.addEventListener("click",async e=>{const g=s=>e.target.closest(s);let b;
  if(g("#back")){location.hash="top";return}
  if(b=g("[data-lb]")){$("#lbt").textContent=cur?H(cur):"";$("#lbs").innerHTML=LBG.map((u,i)=>`<img src="${esc(u)}" alt="${i+1}" ${i>2?'loading="lazy"':""}>`).join("");$("#lb").showModal();const t=$("#lbs").children[+b.dataset.lb];t&&+b.dataset.lb&&t.scrollIntoView();return}
@@ -328,7 +381,7 @@ function route(){const h=location.hash.slice(1),m=h.match(/^p(\d+)$/);if(m){show
 function setLang(l){LANG=LG[l]?l:"en";store.raw(LANG);if(/(^|\.)phuketshanti\.com$/.test(location.hostname)){const m=location.pathname.match(/^\/(?:(?:ko|th|zh|ja|ru)\/)?(?:tour\/(\d+)\.html|index\.html)?$/);if(m){const pre=LANG==="en"?"":"/"+LANG;history.replaceState(null,"",(m[1]?pre+"/tour/"+m[1]+".html":pre+"/")+location.hash)}}
  all();if(cur)showDetail(cur.id)}
 store.raw=v=>{try{localStorage.setItem("shanti-lang",v)}catch(e){}};
-const all=()=>{applyStatic();$("#chs").innerHTML=chHTML();home();render()};
+const all=()=>{applyStatic();extra();$("#chs").innerHTML=chHTML();home();render()};
 const LS=$("#lang");LS.innerHTML=(window.LANGS||[]).map(([c,n])=>`<option value="${c}">${n}</option>`).join("");LS.value=LANG;LS.addEventListener("change",e=>setLang(e.target.value));
 all();window.addEventListener("hashchange",route);route();
 if(window.PREVIEW)fetch(ROOT+"thumbs.json").then(r=>r.json()).then(j=>{TI=j;all()}).catch(()=>{});
