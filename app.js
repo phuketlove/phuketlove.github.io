@@ -139,7 +139,7 @@ const M=window.META||{},$=s=>document.querySelector(s),$$=s=>[...document.queryS
 /* 판매중지: 하누만월드 (2026-12-27) */
 const OFF=new Set([6126637,3887499]);
 const PM=window.PMIN||{min:{},grp:[]},GR=new Set(PM.grp);
-const P=ALL.filter(x=>!OFF.has(x.id));P.forEach(x=>{const m=PM.min[x.id];if(m)x.p=m*38.91});
+const P=ALL.filter(x=>!OFF.has(x.id));P.forEach(x=>{const m=PM.min[x.id];if(m!=null)x.p=m*38.91});
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ROOT=document.baseURI.replace(/[?#].*$/,"").replace(/[^/]*$/,"");
 if(!document.querySelector("base")){const b=document.createElement("base");b.href=ROOT;document.head.prepend(b)}
