@@ -104,7 +104,11 @@ const D=[
 [9100005,"🌿 [푸켓 출발] 카오속 국립공원 & 치아우란 호수 일일투어 | 롱테일 보트 · 수상가옥 점심 (견적 문의)",0,0,0,"근교 투어","푸켓",1],
 [9100006,"🏝️ [푸켓 출발] 끄라비 4섬 스피드보트 투어 | 프라낭 동굴 해변 · 치킨섬 · 텁섬 · 포다섬 (견적 문의)",0,0,0,"호핑 투어","푸켓",1],
 [9100007,"🍜 [푸켓] 올드타운 골목 & 로컬 음식 투어 | 시노포르투갈 거리 · 현지 맛집 시식 · 반나절 (견적 문의)",0,0,0,"시티 투어","푸켓",1],
-[9100008,"🥊 [푸켓] 무에타이 체험 클래스 | 초보자 그룹·1:1 개인 레슨 · 장비 포함 (견적 문의)",0,0,0,"실내액티비티","푸켓",1]
+[9100008,"🥊 [푸켓] 무에타이 체험 클래스 | 초보자 그룹·1:1 개인 레슨 · 장비 포함 (견적 문의)",0,0,0,"실내액티비티","푸켓",1],
+[9100009,"⛳ [푸켓] 로크팜 골프클럽 골프 예약 | 푸켓 카투 · 캐디 포함 · 9홀/18홀",103111,0,0,"골프","푸켓",1],
+[9100010,"⛳ [푸켓] 레드마운틴 골프클럽 골프 예약 | 푸켓 카투 · 캐디·카트 포함 · 9홀/18홀",124512,0,0,"골프","푸켓",1],
+[9100011,"⛳ [방콕] 타나시티 컨트리클럽 골프 예약 | 방콕 · 수완나품 근처 · 18홀 · 캐디·카트 포함",147469,0,0,"골프","방콕",1],
+[9100012,"⛳ [방콕] 서밋 윈드밀 골프클럽 골프 예약 | 방콕 방나 · 평일 18홀 · 캐디·카트 포함",149804,0,0,"골프","방콕",1]
 ];
 const TH={sea:{n:"바다·섬투어",c:["#16b3a5","#0a6b6c"],i:'<path d="M6 40c8-6 14-6 22 0s14 6 22 0 14-6 22 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M18 30c2-12 6-20 12-20s8 8 9 20" fill="#fff" opacity=".9"/><path d="M38 30c1-8 4-14 8-14s6 6 6 14" fill="#fff" opacity=".7"/>'},
 animal:{n:"코끼리·동물",c:["#7bb662","#2f6b3c"],i:'<path d="M14 44V26c0-9 8-16 19-16s21 7 21 18v16h-8v-9h-6v9h-8v-9h-8c-3 0-4 2-4 5v8c0 3-6 3-6 0z" fill="#fff"/><circle cx="24" cy="22" r="2" fill="#2f6b3c"/>'},
@@ -215,7 +219,7 @@ const MSGB=()=>{const M=window.MSG||{},t=encodeURIComponent(T("inq",{t:""}));ret
 const chHTML=()=>MSGB()+(CONTACT.length?CONTACT.map(([n,v,u],i)=>`<a class="ch" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""}><b>${esc(LANG==="ko"?n:T(CK[i]))}</b><span>${esc(v)}</span></a>`).join(""):"");
 let BO=null;window.OPTS=window.OPTS||{};fetch(ROOT+"opts.json?v=7b89d644").then(r=>r.ok?r.json():{}).then(j=>{window.OPTS=j||{};if(cur){const v=$("#bdate").value;openP(cur.id);$("#bdate").value=v}}).catch(()=>{});
 const bth=n=>"฿"+Math.round(n).toLocaleString("en-US");
-function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u,g:v.g}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
+function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u,g:v.g,w:v.w,x:v.x}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
 function bkCalc(){const x=BO.x,o=BO.o[+$("#bopt").value||0],n=BO.n;$("#bpax").querySelectorAll(".pu").forEach(e=>{const k=e.dataset.k,v=o[k];e.textContent=v==null?T("bk_ask"):(v===0?"฿0":bth(v))});
  let t=0,unk=false;for(const k of["a","c","i"]){if(!n[k])continue;const v=o[k];if(v==null)unk=true;else t+=v*n[k]}
  $("#btot").textContent=(t?bth(t):"฿0")+(unk?" +":"");$("#btn2").textContent=(unk?T("bk_tot_n")+" · ":"")+T("bk_tot_n2");return{t,unk,o}}
@@ -234,36 +238,45 @@ wide.addEventListener("change",()=>{if(cur)dock()});
 function openP(id){const x=P.find(p=>p.id==id);if(!x)return;$("#dh").textContent=H(x);
  BO={x,o:bkOpts(x),n:{a:st.ppl,c:0,i:0},u:0};
  [["l_date","bk_date"],["l_opt","bk_opt"],["l_hotel","bk_hotel"],["l_name","bk_name"],["l_tel","nf_tel"],["l_flt","nf_flt"],["l_note","bk_note"],["l_tot","v_total"]].forEach(([i,k])=>$("#"+i).textContent=T(k));
- $("#bhotel").placeholder=T("bk_hotel_ph");$("#bnote").placeholder=T("bk_note_ph");$("#bname").placeholder=T("nf_name_ph");$("#btel").placeholder="+82 10 1234 5678";$("#bflt").placeholder="KE663 · 14:30";$("#fflt").hidden=x.id!=3887414;$$("#dl .bad").forEach(e=>e.classList.remove("bad"));$("#bmsg").textContent="";
- const dd=$("#bdate"),mn=firstDay(x);dd.min=mn;dd.classList.remove("bad");if(st.date&&!dd.value)dd.value=st.date;if(dd.value&&dd.value<mn)dd.value="";qdays();
+ $("#bhotel").placeholder=T("bk_hotel_ph");$("#bnote").placeholder=T("bk_note_ph");$("#bname").placeholder=T("nf_name_ph");$("#btel").placeholder="+82 10 1234 5678";$("#bflt").placeholder="KE663 · 14:30";{const gf=GF.has(x.id);$("#fflt").hidden=x.id!=3887414&&!gf;if(gf){$("#l_flt").textContent=T("x_tee");$("#bflt").placeholder=T("x_teep")}if(BO.pg!==gf&&$("#bflt").dataset.g!==String(gf))$("#bflt").value="";$("#bflt").dataset.g=gf}$$("#dl .bad").forEach(e=>e.classList.remove("bad"));$("#bmsg").textContent="";
+ const dd=$("#bdate"),mn=firstDay(x);dd.min=mn;dd.max=(BO.o.find(o=>o.x)||{}).x||"";dd.classList.remove("bad");if(st.date&&!dd.value)dd.value=st.date;if(dd.value&&dd.value<mn)dd.value="";qdays();
  const sv=store.get("shanti-me",{});for(const k of["bname","btel","bhotel"])if(!$("#"+k).value&&sv[k])$("#"+k).value=sv[k];
  $("#bopt").innerHTML=BO.o.map((o,i)=>`<option value="${i}">${esc(o.n)}${o.a!=null?" · "+bth(o.a):""}</option>`).join("");
  $("#bpr").innerHTML=x.p?fromH(x):`<b>${baht(0)}</b>`;
  const k=(window.RF||{})[x.id]||"D",R=window.RFT&&RFT[k]&&(RFT[k][LANG]||RFT[k].en);$("#bfr").textContent=R&&x.fr?`${R[0][0]} · ${R[0][1]}`:"";
- bkPax();$$(".msgs .mb").forEach(b=>b.textContent=T({wa:"bk_wa",line:"bk_line",kakao:"bk_kakao",copy:"bk_copy"}[b.dataset.m]));bkCalc();payRender()}
+ dayOpt(1);bkPax();$$(".msgs .mb").forEach(b=>b.textContent=T({wa:"bk_wa",line:"bk_line",kakao:"bk_kakao",copy:"bk_copy"}[b.dataset.m]));bkCalc();payRender()}
 
 /* 결제 전 필수 입력 확인: 날짜·이름·연락처·호텔(공항 차량은 항공편·시간까지) */
 function needMiss(){const v=i=>$(i).value.trim();
  if(!v("#bdate"))return["#bdate","pn_date"];
+ if($("#bdate").value<$("#bdate").min||($("#bdate").max&&$("#bdate").value>$("#bdate").max))return["#bdate","pn_date"];
+ if(!okDay(BO.o[+$("#bopt").value||0]))return["#bopt","x_wd"];
  if(v("#bname").length<2)return["#bname","nf_e_name"];
  const n=v("#btel").replace(/\D/g,"");if(n.length<8||n.length>15||!/^[+\d][\d\s().-]*$/.test(v("#btel")))return["#btel","nf_e_tel"];
  if(v("#bhotel").length<3)return["#bhotel","nf_e_hotel"];
- if(!$("#fflt").hidden&&v("#bflt").length<3)return["#bflt","nf_e_flt"];return null}
-const bkExtra=()=>["WhatsApp/Tel: "+$("#btel").value.trim(),$("#fflt").hidden?"":"Flight/Time: "+$("#bflt").value.trim(),$("#bnote").value.trim()].filter(Boolean).join(" | ").slice(0,450);
+ if(!$("#fflt").hidden&&v("#bflt").length<3)return["#bflt",GF.has(BO.x.id)?"x_tee_e":"nf_e_flt"];return null}
+const bkExtra=()=>["WhatsApp/Tel: "+$("#btel").value.trim(),$("#fflt").hidden?"":(GF.has(BO.x.id)?"Tee time: ":"Flight/Time: ")+$("#bflt").value.trim(),$("#bnote").value.trim()].filter(Boolean).join(" | ").slice(0,450);
 document.addEventListener("input",ev=>{const q=ev.target;if(q.closest&&q.closest("#dl"))q.classList.remove("bad")});
 
 /* 푸켓 시간 기준 가장 이른 예약일: 차량·쇼는 당일, 그 외는 전날 저녁까지 */
 const bkk=n=>{const d=new Date(Date.now()+7*36e5+n*864e5);return d.toISOString().slice(0,10)};
 const bkH=()=>new Date(Date.now()+7*36e5).getUTCHours();
-const firstDay=x=>{const h=bkH();return bkk(x.th==="move"&&h<20?0:x.th==="show"&&h<16?0:x.th==="sea"?(h<18?1:2):(h<20?1:2))};
-function qdays(){const v=$("#bdate").value,mn=$("#bdate").min;$("#qd").innerHTML=[1,2,3,4,5].map(bkk).filter(d=>d>=mn).slice(0,4).map(d=>{const n=d===bkk(1)?T("x_tmr"):d===bkk(2)?T("x_d2"):new Intl.DateTimeFormat(LANG,{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00Z"));return`<button type="button" data-qd="${d}" aria-pressed="${v===d}">${esc(n)}</button>`}).join("")}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;$("#bdate").value=b.dataset.qd;$("#bdate").classList.remove("bad");st.date=b.dataset.qd;qdays()});
-$("#bdate").addEventListener("change",e=>{st.date=e.target.value;qdays()});
+const firstDay=x=>{const h=bkH();if(GF.has(x.id))return bkk(h<15?3:4);return bkk(x.th==="move"&&h<20?0:x.th==="show"&&h<16?0:x.th==="sea"?(h<18?1:2):(h<20?1:2))};
+function qdays(){const v=$("#bdate").value,mn=$("#bdate").min;$("#qd").innerHTML=[1,2,3,4,5,6,7,8].map(bkk).filter(d=>d>=mn).slice(0,4).map(d=>{const n=d===bkk(1)?T("x_tmr"):d===bkk(2)?T("x_d2"):new Intl.DateTimeFormat(LANG,{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00Z"));return`<button type="button" data-qd="${d}" aria-pressed="${v===d}">${esc(n)}</button>`}).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;$("#bdate").value=b.dataset.qd;$("#bdate").classList.remove("bad");st.date=b.dataset.qd;qdays();dayOpt()});
+$("#bdate").addEventListener("change",e=>{st.date=e.target.value;qdays();dayOpt()});
 document.addEventListener("change",e=>{if(["bname","btel","bhotel"].includes(e.target.id))store.set("shanti-me",{...store.get("shanti-me",{}),[e.target.id]:e.target.value.trim()})});
 function bdown(){const o=BO.o[+$("#bopt").value||0]||{},n=BO.n,L=[];if(o.a==null){$("#bdn").innerHTML="";return}
  const add=(k,l,p)=>{if(n[k]&&p!=null)L.push([`${T(l)} ${n[k]} × ${bth(p)}`,p?bth(p*n[k]):"฿0"])};
  if(o.g)L.push([T("x_gq"),""]);else if(o.u)n.a>1&&add("a",o.u===1?"bk_q":"bk_pn",o.a);else{add("a","bk_a",o.a);add("c","bk_c",o.c);add("i","bk_i",o.i)}
  $("#bdn").innerHTML=L.length>1||(L[0]&&(o.g||n.a>1))?L.map(([a,b])=>`<div><span>${esc(a)}</span><span>${b}</span></div>`).join(""):""}
+/* 골프: 요일별 요금. 태국 공휴일은 주말 요금 */
+const GF=new Set((window.PMIN||{}).golf||[]);
+const HOL=["2026-12-31","2027-01-01","2027-02-22"];
+const okDay=o=>{const d=$("#bdate").value;if(!o||!o.w||!d)return true;return o.w.includes(HOL.includes(d)?"0":String(new Date(d+"T00:00Z").getUTCDay()))};
+function dayOpt(q){const s=$("#bopt");if(!BO||!BO.o.some(o=>o.w))return;[...s.options].forEach((e,i)=>e.disabled=!okDay(BO.o[i]));
+ if(!okDay(BO.o[+s.value||0])){const k=BO.o.findIndex(okDay);if(k>=0)s.value=k}
+ if(!q){bkPax();bkCalc();payRender()}}
 
 $("#bpax").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b||!BO)return;const k=b.dataset.p;BO.n[k]=Math.max(0,Math.min(60,BO.n[k]+ +b.dataset.d));if(k==="a"&&BO.n.a<1&&(BO.u||BO.n.c<1))BO.n.a=1;$("#bn_"+k).textContent=BO.n[k];bkCalc();payRender()});
 $("#bopt").addEventListener("change",()=>{if(!BO)return;bkPax();bkCalc();payRender()});$("#bdate").addEventListener("change",e=>e.target.classList.remove("bad"));
@@ -302,7 +315,7 @@ const human=t=>`<div class="chm"><a class="mb wa" target="_blank" rel="noopener"
 const seen=id=>{let a=store.get("shanti-seen",[]).filter(i=>i!==id);a.unshift(id);store.set("shanti-seen",a.slice(0,8))};
 function extra(){
  const r=store.get("shanti-seen",[]).map(i=>P.find(p=>p.id===i)).filter(Boolean),e=$("#recent");e.hidden=!r.length;e.innerHTML=r.length?rail(T("x_rec"),r,""):"";
- $("#gh").innerHTML=`<h2>${esc(T("g_t"))}</h2><p class="lead">${esc(T("g_p"))}</p><div class="ghs">${["golf"].map(k=>`<div><div><b>${esc(T("g_"+k))}</b><p>${esc(T("g_"+k+"p"))}</p></div><a class="btn ghost" target="_blank" rel="noopener" href="${waURL(T("g_msg",{s:T("g_"+k)}))}">${esc(T("g_b"))}</a></div>`).join("")}</div>`;
+ const gl=P.filter(x=>GF.has(x.id));$("#gh").innerHTML=rail(T("g_t"),gl,"")+`<p class="ghq"><a class="tl2" target="_blank" rel="noopener" href="${waURL(T("g_msg",{s:T("g_golf")}))}">${esc(T("g_p"))} ${esc(T("g_b"))} →</a></p>`;
  $("#cht").textContent=T("c_t");$("#chs2").textContent=T("c_s");$("#chi").placeholder=T("c_ph");$("#chb").setAttribute("aria-label",T("c_open"));$("#chlog").innerHTML="";chHi()}
 /* 채팅: 질문 뜻을 찾아 바로 답하고, 모르면 상담원으로 연결 */
 const QI=[[1,/pick ?up|lobby|meeting|airport sign|픽업|로비|미팅|어디서 만|รับ(ที่|ส่ง)|ล็อบบี้|接送|接我|大堂|送迎|お迎え|集合|трансфер|забер|встреч/i],[2,/cancel|refund|환불|취소|ยกเลิก|คืนเงิน|退款|取消|返金|キャンセル|возврат|отмен/i],[3,/\bpay|card|visa|promptpay|bank|결제|카드|계좌|송금|ชำระ|จ่าย|บัตร|โอน|付款|支付|刷卡|支払|カード|振込|оплат|карт/i],[5,/voucher|ticket when|confirmation|바우처|바우쳐|확정서|วอเชอร์|ใบยืนยัน|凭证|确认单|バウチャー|確認書|ваучер|подтвержд/i],[6,/child|kid|infant|baby|아이|어린이|아동|유아|아기|เด็ก|ทารก|儿童|孩子|婴儿|子供|子ども|幼児|дет|ребен|ребён/i],[4,/availab|vacan|seat left|full|today|tomorrow|자리|가능한가|가능해|예약 ?가능|오늘|내일|ว่าง|วันนี้|พรุ่งนี้|有位|名额|今天|明天|空き|今日|明日|мест|сегодня|завтра/i]];
@@ -318,7 +331,7 @@ async function answer(q){
  const top=sc.length?sc.filter(v=>v[1]===sc[0][1]).slice(0,4).map(v=>v[0]):[];
  if(cur&&(!top.length||top.includes(cur))&&/price|how much|cost|얼마|가격|요금|ราคา|เท่าไ|多少钱|价格|いくら|料金|цен|сколько стоит/i.test(q)){const o=bkOpts(cur).filter(v=>v.a!=null).slice(0,8);if(o.length)h+=`<p>${esc(T("c_opt"))}</p><ul>${o.map(v=>`<li>${esc(v.n)} · <b>${bth(v.a)}</b>${v.c!=null?` / ${esc(T("bk_c"))} ${bth(v.c)}`:""}</li>`).join("")}</ul>`}
  if(m)h+=`<p>${esc(T("c_a"+m[0]))}</p>`;
- if(!h&&/golf|골프|กอล์ฟ|高尔夫|ゴルフ|гольф/i.test(q))h=`<p>${esc(T("g_golf"))} · ${esc(T("g_golfp"))}</p>`+human(T("g_msg",{s:T("g_golf")}));
+ if(/golf|골프|กอล์ฟ|高尔夫|ゴルフ|гольф/i.test(q)&&!m){const gl=P.filter(x=>GF.has(x.id));say(`<p>${esc(T("c_tours"))}</p>${mini(gl)}<button type="button" class="chu" data-hu="${esc(q)}">${esc(T("c_hum"))}</button>`);return}
  if(top.length&&(!m||sc[0][1]>1))h+=`<p>${esc(T("c_tours"))}</p>${mini(top)}`;
  if(!h)h=`<p>${esc(T("c_no"))}</p>`+human(q);
  else h+=`<button type="button" class="chu" data-hu="${esc(q)}">${esc(T("c_hum"))}</button>`;
