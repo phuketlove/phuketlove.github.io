@@ -261,7 +261,10 @@ document.addEventListener("input",ev=>{const q=ev.target;if(q.closest&&q.closest
 /* 푸켓 시간 기준 가장 이른 예약일: 차량·쇼는 당일, 그 외는 전날 저녁까지 */
 const bkk=n=>{const d=new Date(Date.now()+7*36e5+n*864e5);return d.toISOString().slice(0,10)};
 const bkH=()=>new Date(Date.now()+7*36e5).getUTCHours();
-const firstDay=x=>{const h=bkH();if(GF.has(x.id))return bkk(h<15?3:4);return bkk(x.th==="move"&&h<20?0:x.th==="show"&&h<16?0:x.th==="sea"?(h<18?1:2):(h<20?1:2))};
+/* 임시 판매중지: 상품번호 → 다시 팔기 시작하는 날(이 날 전까지 예약 불가) */
+const REOPEN={3887422:"2027-01-02",3887513:"2027-01-02"};
+const firstDay0=x=>{const h=bkH();if(GF.has(x.id))return bkk(h<15?3:4);return bkk(x.th==="move"&&h<20?0:x.th==="show"&&h<16?0:x.th==="sea"?(h<18?1:2):(h<20?1:2))};
+const firstDay=x=>{const d=firstDay0(x),r=REOPEN[x.id]||"";return d<r?r:d};
 function qdays(){const v=$("#bdate").value,mn=$("#bdate").min;$("#qd").innerHTML=[1,2,3,4,5,6,7,8].map(bkk).filter(d=>d>=mn).slice(0,4).map(d=>{const n=d===bkk(1)?T("x_tmr"):d===bkk(2)?T("x_d2"):new Intl.DateTimeFormat(LANG,{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00Z"));return`<button type="button" data-qd="${d}" aria-pressed="${v===d}">${esc(n)}</button>`}).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;$("#bdate").value=b.dataset.qd;$("#bdate").classList.remove("bad");st.date=b.dataset.qd;qdays();dayOpt()});
 $("#bdate").addEventListener("change",e=>{st.date=e.target.value;qdays();dayOpt()});
