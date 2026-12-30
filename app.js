@@ -153,30 +153,37 @@ const CI={sea:'<path d="M3 18c2.500-2 4-2 6 0s3.500 2 6 0 3.500-2 6 0M5 14l1.500
 const DST=[["phi",/피피/,"img/p/5914352-2.webp"],["sim",/시밀란/,"img/p/4969296-2.webp"],["jb",/제임스본드|팡아/,"img/p/4883524-1.webp"],["ele",/코끼리/,"img/p/3887509-1.webp"],["rac",/라차|라야|산호|바나나/,"img/p/5844536-2.webp"],["khai",/카이섬/,"img/p/3887411-1.webp"],["sur",/수린/,"img/p/4961321-1.webp"],["kra",null,"img/p/6005812-1.webp"]];
 const inD=(k,x)=>{const d=DST.find(v=>v[0]===k);return x.th!=="move"&&(d[1]?d[1].test(x.raw):x.city.includes("끄라비"))};
 const starH=x=>x.n?`<i>★</i> <b>${x.sc.toFixed(1)}</b> (${won(x.n)})`:esc(T("newp"));
-const fromH=x=>x.p?`${esc(T("v_from"))} <b>${baht(x.p)}</b>${GR.has(x.id)?" / "+esc(T("x_grp")):""}`:`<b style="font-size:16px">${baht(0)}</b>`;
+/* 할인행사: 태국 시간 기준 종료일까지 */
+const SON=new Date(Date.now()+7*36e5).toISOString().slice(0,10)<=(PM.end||"");
+const oldP=x=>SON&&PM.old&&PM.old[x.id]||0;
+const pct=x=>{const o=oldP(x);return o?Math.round(100-thb(x.p)/o*100):0};
+const fromH=x=>x.p?`${esc(T("v_from"))} ${oldP(x)?`<s>฿${oldP(x).toLocaleString("en-US")}</s> `:""}<b${oldP(x)?' class="sale"':""}>${baht(x.p)}</b>${GR.has(x.id)?" / "+esc(T("x_grp")):""}`:`<b style="font-size:16px">${baht(0)}</b>`;
 const hrs=x=>{const h=M[x.id]&&M[x.id].h;return h&&h<=24?(h===1?T("v_hr1"):T("v_hrs",{h})):""};
 const heart=id=>`<button type="button" class="ht2" data-w="${id}" aria-pressed="${wish.has(id)}" aria-label="${esc(T("v_save"))}">${ic("heart","")}</button>`;
 function card(x){const t=TH[x.th],im=IMG(x),f=[hrs(x)&&esc(hrs(x)),x.fr?`<span class="ok">${esc(T("fr"))}</span>`:""].filter(Boolean).join(" · ");
- return `<a class="card" href="tour/${x.id}.html" data-id="${x.id}"><div class="ca" style="background:${t.c[1]}">${im?`<img src="${im}" alt="" loading="lazy">`:`<svg viewBox="0 0 64 60" aria-hidden="true">${t.i}</svg>`}${x.n>=30?`<span class="bd">${esc(T("pop"))}</span>`:""}${heart(x.id)}</div><div class="cb"><h3>${esc(H(x))}</h3>${Sb(x)?`<p class="cs">${esc(Sb(x))}</p>`:""}<p class="cf">${f||x.city.map(c=>esc(cityN(c))).join(" · ")}</p><div class="cp"><span class="star">${starH(x)}</span><span class="price">${fromH(x)}</span></div></div></a>`}
+ return `<a class="card" href="tour/${x.id}.html" data-id="${x.id}"><div class="ca" style="background:${t.c[1]}">${im?`<img src="${im}" alt="" loading="lazy">`:`<svg viewBox="0 0 64 60" aria-hidden="true">${t.i}</svg>`}${pct(x)>0?`<span class="bd sl">-${pct(x)}%</span>`:x.n>=30?`<span class="bd">${esc(T("pop"))}</span>`:""}${heart(x.id)}</div><div class="cb"><h3>${esc(H(x))}</h3>${Sb(x)?`<p class="cs">${esc(Sb(x))}</p>`:""}<p class="cf">${f||x.city.map(c=>esc(cityN(c))).join(" · ")}</p><div class="cp"><span class="star">${starH(x)}</span><span class="price">${fromH(x)}</span></div></div></a>`}
 const byRev=(a,b)=>b.n-a.n||b.sc-a.sc;
 const PRS={all:()=>true,p1:x=>x.p&&thb(x.p)<=1000,p2:x=>thb(x.p)>1000&&thb(x.p)<=3000,p3:x=>thb(x.p)>3000};
 function hit(q,x){const s=(x.raw+" "+H(x)+" "+Sb(x)+" "+T("th_"+x.th)+" "+((window.TT&&window.TT.en&&window.TT.en[x.i])||"")).toLowerCase();return q.toLowerCase().split(/[\s,]+/).filter(Boolean).every(w=>s.includes(w))}
 function render(){
  store.set("shanti-f",{th:st.th,city:st.city,sort:st.sort});
- const base=P.filter(x=>(st.city==="all"||x.city.includes(st.city))&&(!st.dest||inD(st.dest,x))&&(!st.wish||wish.has(x.id))&&PRS[st.pr](x)&&(!st.fc||x.fr)&&(!st.q||hit(st.q,x)));
+ const base=P.filter(x=>(st.city==="all"||x.city.includes(st.city))&&(!st.dest||inD(st.dest,x))&&(!st.wish||wish.has(x.id))&&PRS[st.pr](x)&&(!st.fc||x.fr)&&(!st.sale||pct(x)>0)&&(!st.q||hit(st.q,x)));
  const L=base.filter(x=>st.th==="all"||x.th===st.th);
  if(st.sort==="rev")L.sort(byRev);else if(st.sort==="low")L.sort((a,b)=>(a.p||1e12)-(b.p||1e12));else if(st.sort==="high")L.sort((a,b)=>b.p-a.p);
  $("#themes").innerHTML=[["all",T("allTh"),base.length],...Object.keys(TH).map(k=>[k,T("th_"+k),base.filter(x=>x.th===k).length])].map(([k,n,c])=>`<button type="button" class="chip" data-th="${k}" aria-pressed="${st.th===k}">${esc(n)}<small>${c}</small></button>`).join("");
  $("#city").innerHTML=[["all",T("allCity")],...cityList.map(c=>[c,cityN(c)])].map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("");$("#city").value=st.city;
  $("#pr").innerHTML=[["all","v_pall"],["p1","v_p1"],["p2","v_p2"],["p3","v_p3"]].map(([k,n])=>`<option value="${k}">${esc(T(n))}</option>`).join("");$("#pr").value=st.pr;
  $("#fcx").setAttribute("aria-pressed",st.fc);$("#sort").value=st.sort;$("#hq").value=st.q;
- const tag=[st.dest&&T("d_"+st.dest),st.wish&&T("v_wish"),st.q&&`“${st.q}”`].filter(Boolean).join(" · ");
+ const tag=[st.dest&&T("d_"+st.dest),st.wish&&T("v_wish"),st.sale&&T("sl_r"),st.q&&`“${st.q}”`].filter(Boolean).join(" · ");
  $("#count").textContent=(tag?tag+" · ":"")+T("count",{n:L.length});
- $("#reset").hidden=st.th==="all"&&st.city==="all"&&!st.q&&!st.dest&&!st.wish&&!st.fc&&st.pr==="all";
+ $("#reset").hidden=st.th==="all"&&st.city==="all"&&!st.q&&!st.dest&&!st.wish&&!st.sale&&!st.fc&&st.pr==="all";
  $("#grid").innerHTML=L.length?L.slice(0,st.show).map(card).join("")+(L.length>st.show?`<div class="more"><button type="button" class="btn ghost" id="more">${esc(T("v_more"))} (${L.length-st.show})</button></div>`:""):`<p class="empty">${esc(T("empty"))}</p>`;
  $("#wln").textContent=wish.size||""}
 const rail=(h,L,th)=>`<div class="rail"><div class="hh"><h2>${esc(h)}</h2>${th?`<button type="button" data-cat="${th}">${esc(T("rl_all"))}</button>`:""}</div><div class="rs"><button type="button" class="ra l" data-sc="-1" aria-label="Previous">${ic("l")}</button><div class="rl">${L.map(card).join("")}</div><button type="button" class="ra r" data-sc="1" aria-label="Next">${ic("r")}</button></div></div>`;
+const saleDay=()=>new Intl.DateTimeFormat(LANG,{month:"long",day:"numeric",timeZone:"UTC"}).format(new Date(PM.end+"T00:00Z"));
 function home(){
+ {const b=$("#sbar");b.hidden=!SON;if(SON){const m=Math.max(...P.map(pct));$("#sbt").textContent=T("sl_t",{n:m});$("#sbd").textContent=T("sl_d",{d:saleDay()});$("#sbb").textContent=T("sl_b")}
+ $("#salew").innerHTML=SON?rail(T("sl_r"),P.filter(x=>pct(x)>0).sort((a,b)=>pct(b)-pct(a)||b.n-a.n).slice(0,16),""):""}
  $("#cats").innerHTML=Object.keys(TH).concat("all").map(k=>`<button type="button" class="cat" data-cat="${k}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${CI[k]}</svg>${esc(T(k==="all"?"allTh":"th_"+k))}</button>`).join("");
  const HC=[[4960162,"img/p/4960162-1.webp"],[3887486,"img/p/3887486-1.webp"],[3887422,"img/p/3887422-1.webp"],[6248295,"img/p/6248295-1.webp"],[3887534,"img/p/4883524-2.webp"],[4518990,"img/p/4518990-1.webp"]];
  $("#hc").innerHTML=[0,2,4].map(i=>`<div>${HC.slice(i,i+2).map(([id,s])=>`<button type="button" data-id="${id}" aria-label="${esc(H(P.find(p=>p.id===id)))}"><img src="${s}" alt=""></button>`).join("")}</div>`).join("");
@@ -188,7 +195,7 @@ function home(){
  $("#sp").innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">${esc(T("v_ppl",{n:i+1}))}</option>`).join("");$("#sp").value=st.ppl}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const toTours=()=>{if(document.body.classList.contains("dv")){location.hash="tours"}else $("#tours").scrollIntoView()};
-const fresh=o=>{Object.assign(st,{th:"all",city:"all",q:"",dest:"",wish:false,fc:false,pr:"all",show:24},o);render()};
+const fresh=o=>{Object.assign(st,{th:"all",city:"all",q:"",dest:"",wish:false,fc:false,sale:false,pr:"all",show:24},o);render()};
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 /* 검색 자동완성 */
 for(const[inp,box]of[["#hq","#sug1"],["#sq","#sug2"]]){const i=$(inp),b=$(box);
@@ -204,6 +211,7 @@ document.addEventListener("click",e=>{const g=s=>e.target.closest(s);let b;
  if(b=g("[data-id]")){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();$("#sug1").hidden=$("#sug2").hidden=true;location.hash="p"+b.dataset.id;return}
  if(b=g("[data-dest]")){fresh({dest:b.dataset.dest});toTours();return}
  if(b=g("[data-cat]")){fresh({th:b.dataset.cat});toTours();return}
+ if(g("#sbar")){fresh({sale:true});toTours();return}
  if(b=g("[data-th]")){st.th=b.dataset.th;st.show=24;render();return}
  if(g("#fcx")){st.fc=!st.fc;render();return}if(g("#more")){st.show+=24;render();return}if(g("#reset")){fresh();return}
  if(g("#wl")){fresh({wish:true});toTours();return}
@@ -219,7 +227,7 @@ const MSGB=()=>{const M=window.MSG||{},t=encodeURIComponent(T("inq",{t:""}));ret
 const chHTML=()=>MSGB()+(CONTACT.length?CONTACT.map(([n,v,u],i)=>`<a class="ch" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""}><b>${esc(LANG==="ko"?n:T(CK[i]))}</b><span>${esc(v)}</span></a>`).join(""):"");
 let BO=null;window.OPTS=window.OPTS||{};fetch(ROOT+"opts.json?v=7b89d644").then(r=>r.ok?r.json():{}).then(j=>{window.OPTS=j||{};if(cur){const v=$("#bdate").value;openP(cur.id);$("#bdate").value=v}}).catch(()=>{});
 const bth=n=>"฿"+Math.round(n).toLocaleString("en-US");
-function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u,g:v.g,w:v.w,x:v.x}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
+function bkOpts(x){const o=(window.OPTS[x.id]||[]).map(v=>({n:(v.n&&(v.n[LANG]||(LANG==="ko"?v.n.ko:(v.n.en||v.n.ko))))||v.n,a:v.a,c:v.c,i:v.i,u:v.u,g:v.g,w:v.w,x:v.x,o:v.o}));return o.length?o:[{n:T("bk_std"),a:x.p?thb(x.p):null,c:null,i:null}]}
 function bkCalc(){const x=BO.x,o=BO.o[+$("#bopt").value||0],n=BO.n;$("#bpax").querySelectorAll(".pu").forEach(e=>{const k=e.dataset.k,v=o[k];e.textContent=v==null?T("bk_ask"):(v===0?"฿0":bth(v))});
  let t=0,unk=false;for(const k of["a","c","i"]){if(!n[k])continue;const v=o[k];if(v==null)unk=true;else t+=v*n[k]}
  $("#btot").textContent=(t?bth(t):"฿0")+(unk?" +":"");$("#btn2").textContent=(unk?T("bk_tot_n")+" · ":"")+T("bk_tot_n2");return{t,unk,o}}
@@ -241,7 +249,7 @@ function openP(id){const x=P.find(p=>p.id==id);if(!x)return;$("#dh").textContent
  $("#bhotel").placeholder=T("bk_hotel_ph");$("#bnote").placeholder=T("bk_note_ph");$("#bname").placeholder=T("nf_name_ph");$("#btel").placeholder="+82 10 1234 5678";$("#bflt").placeholder="KE663 · 14:30";{const gf=GF.has(x.id);$("#fflt").hidden=x.id!=3887414&&!gf;if(gf){$("#l_flt").textContent=T("x_tee");$("#bflt").placeholder=T("x_teep")}if(BO.pg!==gf&&$("#bflt").dataset.g!==String(gf))$("#bflt").value="";$("#bflt").dataset.g=gf}$$("#dl .bad").forEach(e=>e.classList.remove("bad"));$("#bmsg").textContent="";
  const dd=$("#bdate"),mn=firstDay(x);dd.min=mn;dd.max=(BO.o.find(o=>o.x)||{}).x||"";dd.classList.remove("bad");if(st.date&&!dd.value)dd.value=st.date;if(dd.value&&dd.value<mn)dd.value="";qdays();
  const sv=store.get("shanti-me",{});for(const k of["bname","btel","bhotel"])if(!$("#"+k).value&&sv[k])$("#"+k).value=sv[k];
- $("#bopt").innerHTML=BO.o.map((o,i)=>`<option value="${i}">${esc(o.n)}${o.a!=null?" · "+bth(o.a):""}</option>`).join("");
+ $("#bopt").innerHTML=BO.o.map((o,i)=>`<option value="${i}">${esc(o.n)}${o.a!=null?" · "+bth(o.a):""}${SON&&o.o?` (-${Math.round(100-o.a/o.o*100)}%)`:""}</option>`).join("");
  $("#bpr").innerHTML=x.p?fromH(x):`<b>${baht(0)}</b>`;
  const k=(window.RF||{})[x.id]||"D",R=window.RFT&&RFT[k]&&(RFT[k][LANG]||RFT[k].en);$("#bfr").textContent=R&&x.fr?`${R[0][0]} · ${R[0][1]}`:"";
  dayOpt(1);bkPax();$$(".msgs .mb").forEach(b=>b.textContent=T({wa:"bk_wa",line:"bk_line",kakao:"bk_kakao",copy:"bk_copy"}[b.dataset.m]));bkCalc();payRender()}
@@ -261,10 +269,8 @@ document.addEventListener("input",ev=>{const q=ev.target;if(q.closest&&q.closest
 /* 푸켓 시간 기준 가장 이른 예약일: 차량·쇼는 당일, 그 외는 전날 저녁까지 */
 const bkk=n=>{const d=new Date(Date.now()+7*36e5+n*864e5);return d.toISOString().slice(0,10)};
 const bkH=()=>new Date(Date.now()+7*36e5).getUTCHours();
-/* 임시 판매중지: 상품번호 → 다시 팔기 시작하는 날(이 날 전까지 예약 불가) */
-const REOPEN={3887422:"2027-01-02",3887513:"2027-01-02"};
+const firstDay=x=>{const f=firstDay0(x),h=(PM.hold||{})[x.id];return h&&h>f?h:f};
 const firstDay0=x=>{const h=bkH();if(GF.has(x.id))return bkk(h<15?3:4);return bkk(x.th==="move"&&h<20?0:x.th==="show"&&h<16?0:x.th==="sea"?(h<18?1:2):(h<20?1:2))};
-const firstDay=x=>{const d=firstDay0(x),r=REOPEN[x.id]||"";return d<r?r:d};
 function qdays(){const v=$("#bdate").value,mn=$("#bdate").min;$("#qd").innerHTML=[1,2,3,4,5,6,7,8].map(bkk).filter(d=>d>=mn).slice(0,4).map(d=>{const n=d===bkk(1)?T("x_tmr"):d===bkk(2)?T("x_d2"):new Intl.DateTimeFormat(LANG,{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00Z"));return`<button type="button" data-qd="${d}" aria-pressed="${v===d}">${esc(n)}</button>`}).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;$("#bdate").value=b.dataset.qd;$("#bdate").classList.remove("bad");st.date=b.dataset.qd;qdays();dayOpt()});
 $("#bdate").addEventListener("change",e=>{st.date=e.target.value;qdays();dayOpt()});
@@ -272,7 +278,8 @@ document.addEventListener("change",e=>{if(["bname","btel","bhotel"].includes(e.t
 function bdown(){const o=BO.o[+$("#bopt").value||0]||{},n=BO.n,L=[];if(o.a==null){$("#bdn").innerHTML="";return}
  const add=(k,l,p)=>{if(n[k]&&p!=null)L.push([`${T(l)} ${n[k]} × ${bth(p)}`,p?bth(p*n[k]):"฿0"])};
  if(o.g)L.push([T("x_gq"),""]);else if(o.u)n.a>1&&add("a",o.u===1?"bk_q":"bk_pn",o.a);else{add("a","bk_a",o.a);add("c","bk_c",o.c);add("i","bk_i",o.i)}
- $("#bdn").innerHTML=L.length>1||(L[0]&&(o.g||n.a>1))?L.map(([a,b])=>`<div><span>${esc(a)}</span><span>${b}</span></div>`).join(""):""}
+ const SV=SON&&o.o&&o.a<o.o&&n.a?(o.o-o.a)*n.a:0;if(SV)L.push([T("sl_s"),"-"+bth(SV),1]);
+ $("#bdn").innerHTML=SV||L.length>1||(L[0]&&(o.g||n.a>1))?L.map(([a,b,c])=>`<div${c?' class="sv"':""}><span>${esc(a)}</span><span>${b}</span></div>`).join(""):""}
 /* 골프: 요일별 요금. 태국 공휴일은 주말 요금 */
 const GF=new Set((window.PMIN||{}).golf||[]);
 const HOL=["2026-12-31","2027-01-01","2027-02-22"];
