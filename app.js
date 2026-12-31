@@ -271,7 +271,7 @@ const bkk=n=>{const d=new Date(Date.now()+7*36e5+n*864e5);return d.toISOString()
 const bkH=()=>new Date(Date.now()+7*36e5).getUTCHours();
 const firstDay=x=>{const f=firstDay0(x),h=(PM.hold||{})[x.id];return h&&h>f?h:f};
 const firstDay0=x=>{const h=bkH();if(GF.has(x.id))return bkk(h<15?3:4);return bkk(x.th==="move"&&h<20?0:x.th==="show"&&h<16?0:x.th==="sea"?(h<18?1:2):(h<20?1:2))};
-function qdays(){const v=$("#bdate").value,mn=$("#bdate").min;$("#qd").innerHTML=[1,2,3,4,5,6,7,8].map(bkk).filter(d=>d>=mn).slice(0,4).map(d=>{const n=d===bkk(1)?T("x_tmr"):d===bkk(2)?T("x_d2"):new Intl.DateTimeFormat(LANG,{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00Z"));return`<button type="button" data-qd="${d}" aria-pressed="${v===d}">${esc(n)}</button>`}).join("")}
+function qdays(){const v=$("#bdate").value,mn=$("#bdate").min;$("#qd").innerHTML=[0,1,2,3,4,5,6,7,8].map(bkk).filter(d=>d>=mn).slice(0,4).map(d=>{const n=d===bkk(0)?(t=>t.charAt(0).toUpperCase()+t.slice(1))(new Intl.RelativeTimeFormat(LANG,{numeric:"auto"}).format(0,"day")):d===bkk(1)?T("x_tmr"):d===bkk(2)?T("x_d2"):new Intl.DateTimeFormat(LANG,{weekday:"short",month:"numeric",day:"numeric",timeZone:"UTC"}).format(new Date(d+"T00:00Z"));return`<button type="button" data-qd="${d}" aria-pressed="${v===d}">${esc(n)}</button>`}).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-qd]");if(!b)return;$("#bdate").value=b.dataset.qd;$("#bdate").classList.remove("bad");st.date=b.dataset.qd;qdays();dayOpt()});
 $("#bdate").addEventListener("change",e=>{st.date=e.target.value;qdays();dayOpt()});
 document.addEventListener("change",e=>{if(["bname","btel","bhotel"].includes(e.target.id))store.set("shanti-me",{...store.get("shanti-me",{}),[e.target.id]:e.target.value.trim()})});
@@ -306,7 +306,7 @@ function payHTML(){const B=(window.PAY||{}).bank||{};return B.no?`<div class="po
 function payRender(){bdown();$("#btn2").textContent=T("x_full");$("#bpay").innerHTML=payHTML();$("#bnow").innerHTML=payNow()}
 
 document.addEventListener("click",async e=>{const b=e.target.closest("#bpaynow");if(!b||!BO)return;const m=$("#bpmsg"),dd=$("#bdate");const z=needMiss();if(z){const q=$(z[0]);q.classList.add("bad");q.focus();m.textContent=T(z[1]);return}
- b.disabled=true;m.textContent=T("pn_w");try{const r=await fetch(window.PAY.checkout,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:BO.x.id,opt:+$("#bopt").value||0,n:BO.n,date:dd.value,hotel:$("#bhotel").value,name:$("#bname").value,tel:$("#btel").value.trim(),note:bkExtra(),lang:LANG})});const j=await r.json();if(j.url){location.href=j.url;return}throw new Error(j.error||"x")}catch(err){m.textContent=T("pn_e");b.disabled=false}});
+ if(!confirm(bdConfirm(dd.value)))return;b.disabled=true;m.textContent=T("pn_w");try{const r=await fetch(window.PAY.checkout,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:BO.x.id,opt:+$("#bopt").value||0,n:BO.n,date:dd.value,hotel:$("#bhotel").value,name:$("#bname").value,tel:$("#btel").value.trim(),note:bkExtra(),lang:LANG})});const j=await r.json();if(j.url){location.href=j.url;return}throw new Error(j.error||"x")}catch(err){m.textContent=T("pn_e");b.disabled=false}});
 document.addEventListener("click",e=>{const b=e.target.closest("#bcopy");if(!b)return;try{navigator.clipboard.writeText(b.dataset.no);b.textContent=T("pay_copied")}catch(_){}});
 function refH(id){if(!window.RFT)return"";const k=(window.RF||{})[id]||"D",L=RFL[LANG]?LANG:"en",r=RFT[k][L]||RFT[k].en,l=RFL[L],q=L==="ko"||L==="th"?"?lang="+L:"";return`<table class="rft"><tr><th>${esc(l.h[0])}</th><th>${esc(l.h[1])}</th></tr>${r.map(([a,b])=>`<tr><td>${esc(a)}</td><td${/100|全額|全额/.test(b)?' class="ok"':/불가|No |ไม่|不|Без/.test(b)?' class="no"':""}>${esc(b)}</td></tr>`).join("")}</table><ul class="rfn">${l.n.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><p><a class="rfa" href="refund.html${q}" target="_blank">${esc(l.a)} →</a></p>`}
 const RVL={ko:{t:"홈페이지 후기",w:"후기 쓰기",e:"아직 홈페이지에 올라온 후기가 없어요. 이 투어를 다녀오셨다면 첫 후기를 남겨 주세요.",p:"혜택을 받고 작성한 후기"},
@@ -408,4 +408,11 @@ const all=()=>{applyStatic();extra();$("#chs").innerHTML=chHTML();home();render(
 const LS=$("#lang");LS.innerHTML=(window.LANGS||[]).map(([c,n])=>`<option value="${c}">${n}</option>`).join("");LS.value=LANG;LS.addEventListener("change",e=>setLang(e.target.value));
 all();window.addEventListener("hashchange",route);route();
 if(window.PREVIEW)fetch(ROOT+"thumbs.json").then(r=>r.json()).then(j=>{TI=j;all()}).catch(()=>{});
+
+/* 날짜 확인: 고른 날짜를 글자로 보여주고, 결제 전 한 번 더 확인 (2027-01-01) */
+function bdLong(v){try{return new Intl.DateTimeFormat(LANG,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(v+"T00:00Z"))}catch(e){return v}}
+function bdConfirm(v){const L={ko:"이용 날짜가 맞는지 확인해 주세요:",th:"กรุณาตรวจสอบวันที่ใช้บริการ:",zh:"请确认您的使用日期：",ja:"ご利用日をご確認ください：",ru:"Пожалуйста, проверьте дату:",en:"Please check your date:"};return (L[LANG]||L.en)+"\n\n"+bdLong(v)+"\n\nOK = "+((LANG==="ko")?"결제 진행":"continue to payment")}
+(function(){function upd(){const d=document.getElementById("bdate");if(!d)return;let s=document.getElementById("bdlong");if(!s){s=document.createElement("div");s.id="bdlong";s.style.cssText="font-weight:700;margin:4px 0 2px;font-size:15px";d.insertAdjacentElement("afterend",s)}const t=d.value?"📅 "+bdLong(d.value):"";if(s.textContent!==t)s.textContent=t}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="bdate")upd()});document.addEventListener("change",e=>{if(e.target&&e.target.id==="bdate")upd()});document.addEventListener("click",()=>setTimeout(upd,0));setInterval(upd,1000)})();
+
 }
