@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Payment | Shanti Travel Phuket</title><link rel="icon" href="logo.webp" type="image/webp">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 Pretendard,"Noto Sans KR","Noto Sans Thai",system-ui,sans-serif;background:#f3f6f9;color:#14202b}
+.w{max-width:480px;margin:0 auto;padding:20px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.top b{display:flex;gap:10px;align-items:center;color:#0a2f5c;font-size:18px}.top img{width:34px}
+select{min-height:44px;border:1px solid #dfe4e9;border-radius:10px;background:#fff;padding:0 10px;font:inherit}
+.k{background:#fff;border:1px solid #dfe4e9;border-radius:18px;padding:22px 20px}h1{font-size:21px;line-height:1.35;margin:0 0 14px;overflow-wrap:anywhere}.am{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
+dl{display:grid;grid-template-columns:96px 1fr;margin:0 0 18px;gap:6px 0}dt{color:#566472}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+button,.b{display:flex;width:100%;min-height:54px;align-items:center;justify-content:center;border:0;border-radius:12px;background:#f04a1a;color:#fff;font-family:inherit;font-weight:700;font-size:17px;line-height:1.25;text-decoration:none;cursor:pointer}button:disabled{opacity:.6}.b{background:#fff;color:#14202b;border:1px solid #dfe4e9;margin-top:10px}
+.s{color:#566472;font-size:14px;margin:14px 0 0}.m{font-weight:700;margin:0 0 14px}.e{color:#b42318}[hidden]{display:none!important}
+</style></head><body><div class="w"><div class="top"><b><img src="logo.webp" alt="">Shanti Travel</b><select id="l" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="th">ไทย</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ru">Русский</option></select></div>
+<div class="k"><p class="m" id="m" role="status"></p><div id="d" hidden><h1 id="t"></h1><div class="am" id="a"></div><dl id="dl"></dl><button id="go"></button></div><a class="b" id="v" hidden></a><a class="b" id="wa" href="https://wa.me/66947278644">WhatsApp</a></div>
+<p class="s" id="n"></p><p class="s">PHUKET SANTI CLUB CO.,LTD. · TAT 34/03157 · <a href="refund.html">Cancellation &amp; refund</a></p></div>
+<script>
+var S={en:["Pay now","Guest","Date","Note","Loading…","This payment is complete. Thank you.","This payment link is closed. Please message us.","We could not find this payment link. Please message us.","Something went wrong. Please try again.","Open booking voucher","Pay by card, Apple Pay or PromptPay on Stripe's secure page. We never see your card number.","Your payment is being processed. Please check again in a minute."],
+ko:["결제하기","예약자","날짜","안내","불러오는 중…","결제가 완료됐습니다. 감사합니다.","닫힌 결제 링크입니다. 메시지로 문의해 주세요.","결제 링크를 찾을 수 없습니다. 메시지로 문의해 주세요.","오류가 났습니다. 다시 시도해 주세요.","예약 바우처 보기","스트라이프 보안 화면에서 카드·애플페이·프롬프트페이로 결제합니다. 카드 번호는 저희에게 보이지 않습니다.","결제를 처리하고 있습니다. 잠시 후 다시 확인해 주세요."],
+th:["ชำระเงิน","ผู้จอง","วันที่","หมายเหตุ","กำลังโหลด…","ชำระเงินเรียบร้อยแล้ว ขอบคุณค่ะ","ลิงก์นี้ปิดแล้ว กรุณาติดต่อเรา","ไม่พบลิงก์ชำระเงิน กรุณาติดต่อเรา","เกิดข้อผิดพลาด กรุณาลองใหม่","ดูวอเชอร์","ชำระด้วยบัตร Apple Pay หรือพร้อมเพย์ บนหน้าที่ปลอดภัยของ Stripe เราไม่เห็นหมายเลขบัตรของคุณ","กำลังดำเนินการชำระเงิน กรุณาตรวจสอบอีกครั้งในอีกสักครู่"],
+zh:["立即付款","预订人","日期","备注","加载中…","付款已完成，谢谢。","此付款链接已关闭，请联系我们。","找不到此付款链接，请联系我们。","出现错误，请重试。","查看预订凭证","在 Stripe 安全页面使用银行卡、Apple Pay 或 PromptPay 付款。我们看不到您的卡号。","付款处理中，请稍后再查看。"],
+ja:["支払う","予約者","日付","備考","読み込み中…","お支払いが完了しました。ありがとうございます。","この支払いリンクは終了しました。ご連絡ください。","支払いリンクが見つかりません。ご連絡ください。","エラーが発生しました。もう一度お試しください。","バウチャーを見る","Stripeの安全な画面でカード、Apple Pay、PromptPayでお支払いいただけます。カード番号は当社には表示されません。","お支払いを処理中です。しばらくしてから再度ご確認ください。"],
+ru:["Оплатить","Гость","Дата","Примечание","Загрузка…","Оплата завершена. Спасибо!","Ссылка закрыта. Напишите нам.","Ссылка не найдена. Напишите нам.","Произошла ошибка. Попробуйте ещё раз.","Открыть ваучер","Оплата картой, Apple Pay или PromptPay на защищённой странице Stripe. Мы не видим номер карты.","Платёж обрабатывается. Проверьте через минуту."]};
+var $=function(i){return document.getElementById(i)},U="https://shanti-pay.kimguicheol.workers.dev/pay",c=(new URLSearchParams(location.search).get("c")||"").toUpperCase(),L="en",D=null,M=4;
+try{L=localStorage.getItem("shanti-lang")||(navigator.language||"en").slice(0,2)}catch(e){}if(!S[L])L="en";
+function api(go){return fetch(U,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({c:c,go:go,lang:L})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+function dr(){var s=S[L];document.documentElement.lang=L;$("l").value=L;$("n").textContent=s[10];$("m").textContent=M===null?"":s[M];$("m").className="m"+(M===8?" e":"");$("go").textContent=s[0];$("v").textContent=s[9];$("d").hidden=!D;if(!D)return;
+$("t").textContent=D.title;$("a").textContent="฿"+Number(D.amount).toLocaleString("en-US");var x="";$("dl").replaceChildren();[[1,D.guest],[2,D.date&&new Intl.DateTimeFormat(L,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(D.date+"T00:00Z"))],[3,D.note]].forEach(function(r){if(!r[1])return;var a=document.createElement("dt"),b=document.createElement("dd");a.textContent=s[r[0]];b.textContent=r[1];$("dl").append(a,b)});
+$("go").hidden=D.paid||D.off||D.wait;$("v").hidden=!D.paid;if(D.paid)$("v").href="paid.html?s="+D.s;$("wa").href="https://wa.me/66947278644?text="+encodeURIComponent("Hello, about payment link "+c+" ("+D.title+")")}
+function set(j){D=j;M=j.paid?5:j.off?6:j.wait?11:null;dr()}
+$("l").onchange=function(){L=this.value;dr()};$("go").onclick=function(){var b=this;b.disabled=true;api(1).then(function(j){if(j.url)location.href=j.url;else{set(j);b.disabled=false}}).catch(function(){M=8;dr();b.disabled=false})};
+window.addEventListener("pageshow",function(){$("go").disabled=false});
+dr();api(0).then(set).catch(function(j){M=j&&j.error==="not_found"?7:8;dr()});
+</script></body></html>
